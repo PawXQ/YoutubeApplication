@@ -92,12 +92,14 @@
     <Compile Include="Models\PlayListVideoItemDTO.cs" />
     <Compile Include="Models\SearchFilter.cs" />
     <Compile Include="Models\SearchVideoDTO.cs" />
+    <Compile Include="Models\VideoSearchQueryDTO.cs" />
     <Compile Include="Pages\VideoSearchPage\VideoSearch.xaml.cs">
       <DependentUpon>VideoSearch.xaml</DependentUpon>
     </Compile>
     <Compile Include="Pages\VideoSearchPage\VideoSearchContext.cs" />
     <Compile Include="Presenter\PlayListItemPresenter.cs" />
     <Compile Include="Presenter\VideoSearchPresenter.cs" />
+    <Compile Include="Utility\INavigationAware.cs" />
     <Compile Include="Utility\INavigationService.cs" />
     <Compile Include="Utility\NavigationService.cs" />
     <Compile Include="Utility\RelayCommand.cs" />

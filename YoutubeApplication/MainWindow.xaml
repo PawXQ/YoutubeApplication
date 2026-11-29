@@ -3,6 +3,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:filter="clr-namespace:YoutubeApplication.Components.FilterComponent"
     xmlns:local="clr-namespace:YoutubeApplication"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:pagination="clr-namespace:YoutubeApplication.Components.PaginationComponent"
@@ -83,7 +84,17 @@
     </Window.Resources>
 
     <Grid>
+        <Grid.Style>
+            <Style TargetType="Grid">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding WindowState, RelativeSource={RelativeSource AncestorType=Window}}" Value="Maximized">
+                        <Setter Property="Margin" Value="7" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </Grid.Style>
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
@@ -152,7 +163,106 @@
             </Grid>
         </Border>
 
-        <Frame Name="frame" Grid.Row="1" />
+        <!--  ============ 頂部導覽列（黑灰金屬 Banner）============  -->
+        <Border
+            Grid.Row="1"
+            Padding="20,10"
+            Background="{StaticResource BannerBrush}"
+            BorderBrush="{StaticResource BorderBrush}"
+            BorderThickness="0,0,0,1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="5*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!--  Logo + 麵包屑  -->
+                <StackPanel
+                    Grid.Column="0"
+                    VerticalAlignment="Center"
+                    Orientation="Horizontal">
+                    <Border
+                        Width="26"
+                        Height="26"
+                        Background="{StaticResource PrimaryBrush}"
+                        CornerRadius="6">
+                        <Path
+                            Margin="2,0,0,0"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Data="M0,0 L8,5 L0,10 Z"
+                            Fill="{StaticResource TextDarkBrush}" />
+                    </Border>
+                    <TextBlock
+                        Margin="10,0,0,0"
+                        VerticalAlignment="Center"
+                        FontSize="14"
+                        FontWeight="SemiBold"
+                        Foreground="{StaticResource TextBrush}"
+                        Text="YouTube" />
+                    <TextBlock
+                        Margin="6,0"
+                        VerticalAlignment="Center"
+                        FontSize="14"
+                        Foreground="{StaticResource TextDimBrush}"
+                        Text="/" />
+                    <TextBlock
+                        Margin="0,0,16,0"
+                        VerticalAlignment="Center"
+                        FontSize="14"
+                        Foreground="{StaticResource TextMutedBrush}"
+                        Text="Search" />
+                </StackPanel>
+
+                <TextBox
+                    x:Name="SearchBox"
+                    Grid.Column="1"
+                    Margin="0,0,8,0"
+                    Style="{StaticResource SearchBox}"
+                    Text="{Binding QueryText, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" />
+
+                <Button
+                    Grid.Column="2"
+                    Command="{Binding ClickCommand}"
+                    CommandParameter="{Binding}"
+                    Content="Search"
+                    IsDefault="True"
+                    Style="{StaticResource PrimaryButton}" />
+
+                <ToggleButton
+                    x:Name="FilterButton"
+                    Grid.Column="3"
+                    Margin="8,0,0,0"
+                    HorizontalAlignment="Right"
+                    Style="{StaticResource MinimalToggleButton}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock
+                            Margin="0,0,6,0"
+                            VerticalAlignment="Center"
+                            FontFamily="Segoe MDL2 Assets"
+                            FontSize="12"
+                            Text="&#xE71C;" />
+                        <TextBlock VerticalAlignment="Center" Text="Filter" />
+                    </StackPanel>
+                </ToggleButton>
+            </Grid>
+        </Border>
+
+        <Popup
+            Grid.Row="2"
+            AllowsTransparency="True"
+            IsOpen="{Binding IsChecked, ElementName=FilterButton}"
+            Placement="Center"
+            PlacementTarget="{Binding ElementName=main}"
+            PopupAnimation="Fade"
+            StaysOpen="False">
+
+            <filter:Filter GetConfirmFilterCommand="{Binding DataContext.GetConfirmFilterCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+        </Popup>
+
+        <Frame Name="frame" Grid.Row="2" />
     </Grid>
 
 </Window>

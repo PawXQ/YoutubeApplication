@@ -10,10 +10,15 @@ namespace YoutubeApplication.Utility
     internal class NavigationService : INavigationService
     {
         Frame frame;
-        public void Navigate(Type pageType)
+        public async void Navigate(Type pageType, object data = null)
         {
-
             Page page = (Page)Activator.CreateInstance(pageType);
+
+            if (data != null && page.DataContext is INavigationAware aware)
+            {
+                await aware.OnNavigated(data);
+            }
+
             frame.Navigate(page);
         }
 

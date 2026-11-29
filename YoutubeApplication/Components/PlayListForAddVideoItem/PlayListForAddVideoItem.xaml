@@ -134,7 +134,7 @@
                 MaxHeight="260"
                 Padding="8"
                 VerticalScrollBarVisibility="Auto">
-                <ItemsControl ItemsSource="{Binding DataContext.PlayListDTOs, RelativeSource={RelativeSource AncestorType=Window}}">
+                <ItemsControl ItemsSource="{Binding DataContext.PlayListDTOs, RelativeSource={RelativeSource AncestorType=Page}}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <Border Style="{StaticResource PlaylistItemRow}">

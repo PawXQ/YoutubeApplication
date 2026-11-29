@@ -14,24 +14,20 @@ using YoutubeApplication.Utility;
 namespace YoutubeApplication.Pages.VideoSearchPage
 {
     [AddINotifyPropertyChangedInterface]
-    internal class VideoSearchContext : IVideoSearchView
+    internal class VideoSearchContext : IVideoSearchView, INavigationAware
     {
 
         IVideoSearchPresenter _videoSearchPresenter;
-        public ICommand ClickCommand { get; set; }
-        public ICommand GetConfirmFilterCommand { get; set; }
+
         public ICommand SelectedPageTitleCommand { get; set; }
         public ICommand GetPlayListsCommand { get; set; }
 
-        public string QueryText { get; set; }
 
         public int TotalItemsCount { get; set; }  // 總資料筆數
         public int CountPerPage { get; set; } = 11;  // 每頁資料筆數
 
         private string _selectedPageTitle = "1";
 
-
-        public SearchFilter SearchFilter { get; set; } = new SearchFilter();
 
         public ObservableCollection<SearchVideoDTO> RenderSearchVideos { get; set; }
         private List<SearchVideoDTO> TotalSearchVideoDTOs { get; set; }
@@ -41,13 +37,6 @@ namespace YoutubeApplication.Pages.VideoSearchPage
         public VideoSearchContext()
         {
             this._videoSearchPresenter = new VideoSearchPresenter(this);
-
-            this.ClickCommand = new RelayCommand(ClickTask, () => true);
-
-            this.GetConfirmFilterCommand = new RelayCommand<SearchFilter>((x) =>
-            {
-                this.SearchFilter = x;
-            }, (x) => true);
 
             this.SelectedPageTitleCommand = new RelayCommand<string>((x) =>
             {
@@ -62,22 +51,6 @@ namespace YoutubeApplication.Pages.VideoSearchPage
             this.GetPlayListsCommand = new RelayCommand(() => _videoSearchPresenter.GetOwnPlayList(), () => true);
         }
 
-        public void ClickTask()
-        {
-            _videoSearchPresenter.VideoSearch(
-                 this.QueryText,
-                 this.SearchFilter.PublishedAfter,
-                 this.SearchFilter.VideoDuration,
-                 this.SearchFilter.SearchType,
-                 this.SearchFilter.VideoDefinition,
-                 this.SearchFilter.VideoType
-             );
-        }
-
-        public SearchFilter GetConfirmFilterCommandTask(SearchFilter searchFilter)
-        {
-            return searchFilter;
-        }
 
         public void RenderVideoSearch(List<SearchVideoDTO> searchVideoDTOs)
         {
@@ -94,6 +67,21 @@ namespace YoutubeApplication.Pages.VideoSearchPage
         public void RenderOwnPlayList(List<PlayListDTO> playListDTOs)
         {
             this.PlayListDTOs = new ObservableCollection<PlayListDTO>(playListDTOs);
+        }
+
+        public async Task OnNavigated(object data)
+        {
+            if (data is VideoSearchQueryDTO query)
+            {
+                await _videoSearchPresenter.VideoSearch(
+                      query.QueryText,
+                      query.PublishedAfter,
+                      query.VideoDuration,
+                      query.SearchType,
+                      query.VideoDefinition,
+                      query.VideoType
+                  );
+            }
         }
     }
 }

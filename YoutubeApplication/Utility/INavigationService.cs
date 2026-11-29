@@ -10,7 +10,7 @@ namespace YoutubeApplication.Utility
     internal interface INavigationService
     {
         void SetFrame(Frame frame);
-        void Navigate(Type pageType);
+        void Navigate(Type pageType, object data = null);
         void Navigate(string pageName);
     }
 }

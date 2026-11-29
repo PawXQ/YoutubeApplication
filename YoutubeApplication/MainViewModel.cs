@@ -23,9 +23,43 @@ namespace YoutubeApplication
     [AddINotifyPropertyChangedInterface]
     internal class MainViewModel
     {
+        INavigationService _navigationService;
+        public ICommand ClickCommand { get; set; }
+        public ICommand GetConfirmFilterCommand { get; set; }
+
+        public string QueryText { get; set; }
+
+        public SearchFilter SearchFilter { get; set; } = new SearchFilter();
+
         public MainViewModel(INavigationService navigationService)
         {
-            navigationService.Navigate(typeof(VideoSearch));
+            this._navigationService = navigationService;
+            this.ClickCommand = new RelayCommand(ClickTask, () => true);
+
+            this.GetConfirmFilterCommand = new RelayCommand<SearchFilter>((x) =>
+            {
+                this.SearchFilter = x;
+            }, (x) => true);
+        }
+
+        public void ClickTask()
+        {
+            VideoSearchQueryDTO data = new VideoSearchQueryDTO
+            {
+                QueryText = this.QueryText,
+                PublishedAfter = this.SearchFilter.PublishedAfter,
+                VideoDuration = this.SearchFilter.VideoDuration,
+                SearchType = this.SearchFilter.SearchType,
+                VideoDefinition = this.SearchFilter.VideoDefinition,
+                VideoType = this.SearchFilter.VideoType
+            };
+
+            _navigationService.Navigate(typeof(VideoSearch), data);
+        }
+
+        public SearchFilter GetConfirmFilterCommandTask(SearchFilter searchFilter)
+        {
+            return searchFilter;
         }
     }
 }
