@@ -1,61 +1,798 @@
-﻿<Page
+<Page
     x:Class="YoutubeApplication.Pages.VideoDetailPage.VideoDetail"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:converter="clr-namespace:YoutubeApplication.ValueConverter"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:local="clr-namespace:YoutubeApplication.Pages.VideoDetailPage"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:sys="clr-namespace:System;assembly=mscorlib"
     Title="VideoDetail"
-    d:DesignHeight="450"
-    d:DesignWidth="800"
+    d:DesignHeight="720"
+    d:DesignWidth="1280"
     mc:Ignorable="d">
 
+    <Page.Resources>
+        <converter:TimeDurationConverter x:Key="TimeDurationConverter" />
+        <converter:PublishedAtConverter x:Key="PublishedAtConverter" />
+
+        <!--  Like / Dislike 膠囊按鈕群組內部的單側按鈕  -->
+        <Style x:Key="SegmentLeftButton" TargetType="Button">
+            <Setter Property="Height" Value="34" />
+            <Setter Property="Padding" Value="12,0,10,0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border
+                            x:Name="Bd"
+                            Padding="{TemplateBinding Padding}"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="17,0,0,17"
+                            SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource ControlHoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource ControlPressedBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style
+            x:Key="SegmentRightButton"
+            BasedOn="{StaticResource SegmentLeftButton}"
+            TargetType="Button">
+            <Setter Property="Padding" Value="10,0,12,0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border
+                            x:Name="Bd"
+                            Padding="{TemplateBinding Padding}"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="0,17,17,0"
+                            SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource ControlHoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource ControlPressedBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!--  資訊欄收合按鈕（展開後才顯示）  -->
+        <Style x:Key="ShowLessToggleButton" TargetType="ToggleButton">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border
+                            x:Name="Bd"
+                            Padding="10,4"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="Transparent"
+                            BorderThickness="1"
+                            CornerRadius="12"
+                            SnapsToDevicePixels="True">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    Text="Show less" />
+                                <TextBlock
+                                    Margin="6,1,0,0"
+                                    VerticalAlignment="Center"
+                                    FontFamily="Segoe MDL2 Assets"
+                                    FontSize="10"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    Text="&#xE70E;" />
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource ControlHoverBrush}" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource ControlPressedBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!--  資訊欄全區域展開覆蓋層（僅折疊時可點擊）  -->
+        <Style x:Key="DescriptionOverlayToggle" TargetType="ToggleButton">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="IsHitTestVisible" Value="True" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border Background="Transparent" CornerRadius="12" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsChecked" Value="True">
+                    <Setter Property="IsHitTestVisible" Value="False" />
+                    <Setter Property="Cursor" Value="Arrow" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!--  留言項目下方 YouTube 風格輕量互動按鈕（讚 / 倒讚 / 回覆）  -->
+        <Style x:Key="CommentGhostButton" TargetType="Button">
+            <Setter Property="Height" Value="26" />
+            <Setter Property="Padding" Value="8,0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border
+                            x:Name="Bd"
+                            Padding="{TemplateBinding Padding}"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="13"
+                            SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource ControlHoverBrush}" />
+                                <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource ControlPressedBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!--  留言輸入框（深炭黑金屬風格 + Watermark）  -->
+        <Style x:Key="CommentInputBox" TargetType="TextBox">
+            <Setter Property="MinHeight" Value="36" />
+            <Setter Property="MaxHeight" Value="96" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+            <Setter Property="CaretBrush" Value="{StaticResource TextBrush}" />
+            <Setter Property="SelectionBrush" Value="{StaticResource BorderStrongBrush}" />
+            <Setter Property="AcceptsReturn" Value="True" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border
+                            x:Name="Bd"
+                            Padding="12,8"
+                            Background="{StaticResource InputBackgroundBrush}"
+                            BorderBrush="{StaticResource BorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="10"
+                            SnapsToDevicePixels="True">
+                            <Grid>
+                                <TextBlock
+                                    x:Name="Watermark"
+                                    VerticalAlignment="Center"
+                                    Foreground="{StaticResource TextDimBrush}"
+                                    IsHitTestVisible="False"
+                                    Text="Add a comment..."
+                                    Visibility="Collapsed" />
+                                <ScrollViewer
+                                    x:Name="PART_ContentHost"
+                                    VerticalAlignment="Center"
+                                    Focusable="False"
+                                    HorizontalScrollBarVisibility="Hidden"
+                                    VerticalScrollBarVisibility="Auto" />
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Text" Value="">
+                                <Setter TargetName="Watermark" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource BorderStrongBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource HighlightBorderBrush}" />
+                                <Setter TargetName="Bd" Property="Effect" Value="{StaticResource HoverGlow}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </Page.Resources>
+
     <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="200" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="200" />
-        </Grid.RowDefinitions>
-        <Image Grid.Row="0" Source="{Binding VideoDetailDTO.videoInfo.videoThumbnails}" />
-        <Label
-            Grid.Row="1"
-            Content="{Binding VideoDetailDTO.videoInfo.title}"
-            Foreground="White" />
-        <ScrollViewer Grid.Row="2">
-            <StackPanel Orientation="Vertical">
-                <Image Source="{Binding VideoDetailDTO.videoInfo.channelThumbnails}" />
-                <Label Content="{Binding VideoDetailDTO.videoInfo.channelTitle}" Foreground="White" />
-                <Label Content="{Binding VideoDetailDTO.channelSubscriber}" Foreground="White" />
-                <Button Content="Subscuble" />
-                <Button Content="Like" />
-                <Button Content="Unlike" />
-                <Button Content="Save PlayList" />
-            </StackPanel>
-        </ScrollViewer>
-        <Grid Grid.Row="3">
-            <StackPanel Orientation="Vertical">
-                <Label Content="{Binding VideoDetailDTO.description}" Foreground="White" />
-                <Label Content="{Binding VideoDetailDTO.videoInfo.publishedAt}" Foreground="White" />
-            </StackPanel>
-        </Grid>
-        <Grid Grid.Row="4">
-            <StackPanel Orientation="Vertical">
-                <TextBox />
-                <Button Content="Add" />
-                <Button Content="Cancel" />
-            </StackPanel>
-        </Grid>
-        <Grid Grid.Row="5">
-            <ItemsControl ItemsSource="{Binding CommentThreadItems}">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <Label Content="{Binding TextOrigin}" Foreground="White" />
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
+        <!--  ============ 背景：微弱金屬光澤網格 ============  -->
+        <Rectangle IsHitTestVisible="False">
+            <Rectangle.Fill>
+                <DrawingBrush
+                    TileMode="Tile"
+                    Viewport="0,0,36,36"
+                    ViewportUnits="Absolute">
+                    <DrawingBrush.Drawing>
+                        <GeometryDrawing Geometry="M0,0 L36,0 M0,0 L0,36">
+                            <GeometryDrawing.Pen>
+                                <Pen Brush="#06FFFFFF" Thickness="1" />
+                            </GeometryDrawing.Pen>
+                        </GeometryDrawing>
+                    </DrawingBrush.Drawing>
+                </DrawingBrush>
+            </Rectangle.Fill>
+        </Rectangle>
+
+        <!--  ============ 主雙欄版面：左側影片與資訊 / 右側留言區 ============  -->
+        <Grid Margin="18,16,18,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2.3*" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="*" MinWidth="300" MaxWidth="460" />
+            </Grid.ColumnDefinitions>
+
+            <!--  ============================================================
+                  左側欄：影片播放區 + 標題 + 頻道互動列 + 可折疊資訊欄
+                  ============================================================  -->
+            <ScrollViewer
+                Grid.Column="0"
+                Padding="0,0,6,0"
+                HorizontalScrollBarVisibility="Disabled"
+                VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+
+                    <!--  1. 影片播放區（暫以影片縮圖代替）  -->
+                    <Border
+                        Height="420"
+                        Background="#0B0B0D"
+                        BorderBrush="{StaticResource BorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Effect="{StaticResource PanelShadow}"
+                        SnapsToDevicePixels="True">
+                        <Grid>
+                            <!--  影片主視覺圖像  -->
+                            <Rectangle RadiusX="11" RadiusY="11">
+                                <Rectangle.Fill>
+                                    <ImageBrush ImageSource="{Binding VideoDetailDTO.videoInfo.videoThumbnails}" Stretch="UniformToFill" />
+                                </Rectangle.Fill>
+                            </Rectangle>
+
+                            <!--  底部微漸層遮罩  -->
+                            <Border
+                                Height="90"
+                                VerticalAlignment="Bottom"
+                                CornerRadius="0,0,11,11"
+                                IsHitTestVisible="False">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Offset="0" Color="#00000000" />
+                                        <GradientStop Offset="1" Color="#CC0C0C0E" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                            </Border>
+
+                            <!--  中央播放圖示佔位  -->
+                            <Border
+                                Width="68"
+                                Height="48"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Background="#B816161A"
+                                BorderBrush="{StaticResource HighlightBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="12"
+                                IsHitTestVisible="False">
+                                <Path
+                                    Margin="4,0,0,0"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Data="M0,0 L16,9.5 L0,19 Z"
+                                    Fill="{StaticResource TextBrush}" />
+                            </Border>
+
+                            <!--  底部模擬進度條 + 影片時長標籤  -->
+                            <Grid
+                                Margin="16,0,16,12"
+                                VerticalAlignment="Bottom"
+                                IsHitTestVisible="False">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <!--  進度條軌道  -->
+                                <Border
+                                    Grid.Row="0"
+                                    Height="4"
+                                    Margin="0,0,0,8"
+                                    Background="#40FFFFFF"
+                                    CornerRadius="2">
+                                    <Border
+                                        Width="180"
+                                        HorizontalAlignment="Left"
+                                        Background="{StaticResource PrimaryBrush}"
+                                        CornerRadius="2" />
+                                </Border>
+
+                                <!--  右側時長標籤  -->
+                                <Border
+                                    Grid.Row="1"
+                                    Padding="7,2"
+                                    HorizontalAlignment="Right"
+                                    Background="#D9121215"
+                                    BorderBrush="{StaticResource BorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="4">
+                                    <TextBlock
+                                        FontFamily="Consolas"
+                                        FontSize="11"
+                                        Foreground="{StaticResource TextBrush}"
+                                        Text="{Binding VideoDetailDTO.videoInfo.duration, Converter={StaticResource TimeDurationConverter}}" />
+                                </Border>
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <!--  2. 影片標題  -->
+                    <TextBlock
+                        Margin="2,14,2,12"
+                        FontSize="19"
+                        FontWeight="Bold"
+                        Foreground="{StaticResource TextBrush}"
+                        LineHeight="26"
+                        Text="{Binding VideoDetailDTO.videoInfo.title}"
+                        TextWrapping="Wrap" />
+
+                    <!--  3. 頻道資訊 + 互動按鈕列  -->
+                    <Grid Margin="0,0,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <!--  頻道頭像  -->
+                        <Ellipse
+                            Grid.Column="0"
+                            Width="40"
+                            Height="40"
+                            Margin="0,0,10,0"
+                            VerticalAlignment="Center"
+                            Stroke="{StaticResource BorderStrongBrush}"
+                            StrokeThickness="1">
+                            <Ellipse.Fill>
+                                <ImageBrush ImageSource="{Binding VideoDetailDTO.videoInfo.channelThumbnails}" Stretch="UniformToFill" />
+                            </Ellipse.Fill>
+                        </Ellipse>
+
+                        <!--  頻道名稱 + 訂閱數  -->
+                        <StackPanel
+                            Grid.Column="1"
+                            Margin="0,0,12,0"
+                            VerticalAlignment="Center">
+                            <TextBlock
+                                FontSize="14"
+                                FontWeight="SemiBold"
+                                Foreground="{StaticResource TextBrush}"
+                                Text="{Binding VideoDetailDTO.videoInfo.channelTitle}"
+                                TextTrimming="CharacterEllipsis"
+                                ToolTip="{Binding VideoDetailDTO.videoInfo.channelTitle}" />
+                            <StackPanel Margin="0,2,0,0" Orientation="Horizontal">
+                                <TextBlock
+                                    FontSize="12"
+                                    Foreground="{StaticResource TextMutedBrush}"
+                                    Text="{Binding VideoDetailDTO.channelSubscriber}" />
+                                <TextBlock
+                                    Margin="4,0,0,0"
+                                    FontSize="12"
+                                    Foreground="{StaticResource TextDimBrush}"
+                                    Text="subscribers" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!--  Subscribe 按鈕  -->
+                        <Button
+                            Grid.Column="2"
+                            Margin="0,0,12,0"
+                            VerticalAlignment="Center"
+                            Padding="14,0"
+                            Style="{StaticResource PrimaryButton}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock
+                                    Margin="0,0,6,0"
+                                    VerticalAlignment="Center"
+                                    FontFamily="Segoe MDL2 Assets"
+                                    FontSize="12"
+                                    Text="&#xEA8F;" />
+                                <TextBlock VerticalAlignment="Center" Text="Subscribe" />
+                            </StackPanel>
+                        </Button>
+
+                        <!--  右側：Like / Unlike 膠囊群組 + Save PlayList 按鈕  -->
+                        <StackPanel
+                            Grid.Column="3"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            Orientation="Horizontal">
+
+                            <!--  Like | Unlike 合併膠囊  -->
+                            <Border
+                                Margin="0,0,8,0"
+                                Background="{StaticResource ControlBrush}"
+                                BorderBrush="{StaticResource BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="17"
+                                SnapsToDevicePixels="True">
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Style="{StaticResource SegmentLeftButton}" ToolTip="喜歡">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock
+                                                Margin="0,0,6,0"
+                                                VerticalAlignment="Center"
+                                                FontFamily="Segoe MDL2 Assets"
+                                                FontSize="12"
+                                                Text="&#xE8E1;" />
+                                            <TextBlock VerticalAlignment="Center" Text="Like" />
+                                        </StackPanel>
+                                    </Button>
+
+                                    <Rectangle
+                                        Width="1"
+                                        Height="18"
+                                        VerticalAlignment="Center"
+                                        Fill="{StaticResource DividerBrush}" />
+
+                                    <Button Style="{StaticResource SegmentRightButton}" ToolTip="不喜歡">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock
+                                                Margin="0,0,6,0"
+                                                VerticalAlignment="Center"
+                                                FontFamily="Segoe MDL2 Assets"
+                                                FontSize="12"
+                                                Text="&#xE8E0;" />
+                                            <TextBlock VerticalAlignment="Center" Text="Unlike" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </Border>
+
+                            <!--  Save PlayList 按鈕  -->
+                            <Button
+                                Padding="12,0"
+                                Style="{StaticResource MinimalButton}"
+                                ToolTip="儲存至播放清單">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock
+                                        Margin="0,0,6,0"
+                                        VerticalAlignment="Center"
+                                        FontFamily="Segoe MDL2 Assets"
+                                        FontSize="12"
+                                        Text="&#xE8FD;" />
+                                    <TextBlock VerticalAlignment="Center" Text="Save PlayList" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <!--  4. 可展開 / 折疊的影片資訊與簡介卡片（折疊時整張卡片可點擊展開，展開後僅 Show less 可收合）  -->
+                    <Border
+                        Margin="0,0,0,12"
+                        CornerRadius="12"
+                        SnapsToDevicePixels="True">
+                        <Border.Style>
+                            <Style BasedOn="{StaticResource Panel}" TargetType="Border">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsMouseOver, ElementName=DescriptionExpandToggle}" Value="True">
+                                        <Setter Property="Background" Value="{StaticResource PanelRaisedBrush}" />
+                                        <Setter Property="BorderBrush" Value="{StaticResource BorderStrongBrush}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <Grid>
+                            <!--  卡片內文  -->
+                            <StackPanel Margin="16,14">
+                                <!--  頂部列：觀看次數 • 發布時間  -->
+                                <StackPanel Margin="0,0,0,8" Orientation="Horizontal">
+                                    <TextBlock
+                                        FontSize="13"
+                                        FontWeight="SemiBold"
+                                        Foreground="{StaticResource TextBrush}"
+                                        Text="{Binding VideoDetailDTO.videoInfo.viewCount}" />
+                                    <TextBlock
+                                        Margin="4,0,0,0"
+                                        FontSize="13"
+                                        FontWeight="SemiBold"
+                                        Foreground="{StaticResource TextBrush}"
+                                        Text="views" />
+                                    <TextBlock
+                                        Margin="8,0"
+                                        FontSize="13"
+                                        Foreground="{StaticResource TextDimBrush}"
+                                        Text="•" />
+                                    <TextBlock
+                                        FontSize="13"
+                                        FontWeight="SemiBold"
+                                        Foreground="{StaticResource TextBrush}"
+                                        Text="{Binding VideoDetailDTO.videoInfo.publishedAt, Converter={StaticResource PublishedAtConverter}}" />
+                                </StackPanel>
+
+                                <!--  影片描述（預設折疊為約 3 行，點擊卡片展開完整內容）  -->
+                                <TextBlock
+                                    FontSize="13"
+                                    Foreground="{StaticResource TextMutedBrush}"
+                                    LineHeight="20"
+                                    Text="{Binding VideoDetailDTO.description}"
+                                    TextWrapping="Wrap">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="MaxHeight" Value="60" />
+                                            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsChecked, ElementName=DescriptionExpandToggle}" Value="True">
+                                                    <Setter Property="MaxHeight" Value="{x:Static sys:Double.PositiveInfinity}" />
+                                                    <Setter Property="TextTrimming" Value="None" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+
+                                <!--  折疊狀態提示文字（...more）  -->
+                                <TextBlock
+                                    Margin="0,6,0,0"
+                                    FontSize="12"
+                                    FontWeight="SemiBold"
+                                    Foreground="{StaticResource TextBrush}"
+                                    Text="...more">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsChecked, ElementName=DescriptionExpandToggle}" Value="True">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+
+                                <!--  展開後才顯示的收合按鈕（僅此按鈕可收合）  -->
+                                <ToggleButton
+                                    Margin="-10,10,0,0"
+                                    IsChecked="{Binding IsChecked, ElementName=DescriptionExpandToggle, Mode=TwoWay}">
+                                    <ToggleButton.Style>
+                                        <Style BasedOn="{StaticResource ShowLessToggleButton}" TargetType="ToggleButton">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsChecked, ElementName=DescriptionExpandToggle}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ToggleButton.Style>
+                                </ToggleButton>
+                            </StackPanel>
+
+                            <!--  全區域透明覆蓋層：未展開時整張卡片皆可點擊展開，展開後停用點擊攔截  -->
+                            <ToggleButton
+                                x:Name="DescriptionExpandToggle"
+                                Panel.ZIndex="10"
+                                Style="{StaticResource DescriptionOverlayToggle}" />
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!--  ============================================================
+                  右側欄：留言功能（固定頂部）+ 留言串（獨立捲動）
+                  ============================================================  -->
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!--  右側頂部：留言標題 + 新增留言輸入區  -->
+                <Border
+                    Grid.Row="0"
+                    Margin="0,0,0,12"
+                    Padding="14,12"
+                    CornerRadius="12"
+                    Style="{StaticResource Panel}">
+                    <StackPanel>
+                        <!--  留言標題 + 數量  -->
+                        <StackPanel Margin="0,0,0,12" Orientation="Horizontal">
+                            <TextBlock
+                                Margin="0,0,8,0"
+                                VerticalAlignment="Center"
+                                FontFamily="Segoe MDL2 Assets"
+                                FontSize="14"
+                                Foreground="{StaticResource TextBrush}"
+                                Text="&#xE8BD;" />
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                FontSize="15"
+                                FontWeight="SemiBold"
+                                Foreground="{StaticResource TextBrush}"
+                                Text="Comments" />
+                            <Border
+                                Margin="8,0,0,0"
+                                Padding="8,2"
+                                VerticalAlignment="Center"
+                                Background="{StaticResource ControlBrush}"
+                                BorderBrush="{StaticResource BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="10">
+                                <TextBlock
+                                    FontSize="11"
+                                    FontWeight="SemiBold"
+                                    Foreground="{StaticResource TextMutedBrush}"
+                                    Text="{Binding CommentThreadItems.Count}" />
+                            </Border>
+                        </StackPanel>
+
+                        <!--  新增留言輸入區  -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <!--  使用者頭像佔位  -->
+                            <Border
+                                Grid.Column="0"
+                                Width="32"
+                                Height="32"
+                                Margin="0,2,10,0"
+                                VerticalAlignment="Top"
+                                Background="{StaticResource ControlBrush}"
+                                BorderBrush="{StaticResource BorderStrongBrush}"
+                                BorderThickness="1"
+                                CornerRadius="16">
+                                <TextBlock
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    FontFamily="Segoe MDL2 Assets"
+                                    FontSize="12"
+                                    Foreground="{StaticResource TextMutedBrush}"
+                                    Text="&#xE77B;" />
+                            </Border>
+
+                            <!--  輸入框 + 操作按鈕  -->
+                            <StackPanel Grid.Column="1">
+                                <TextBox Style="{StaticResource CommentInputBox}" />
+
+                                <StackPanel
+                                    Margin="0,8,0,0"
+                                    HorizontalAlignment="Right"
+                                    Orientation="Horizontal">
+                                    <Button
+                                        Height="28"
+                                        Margin="0,0,6,0"
+                                        Padding="12,0"
+                                        Content="Cancel"
+                                        FontSize="12"
+                                        Style="{StaticResource MinimalButton}" />
+                                    <Button
+                                        Height="28"
+                                        Padding="14,0"
+                                        Content="Add"
+                                        FontSize="12"
+                                        Style="{StaticResource PrimaryButton}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!--  右側下方：獨立捲動留言列表（YouTube 無外框樣式）  -->
+                <ScrollViewer
+                    Grid.Row="1"
+                    Padding="4,4,6,0"
+                    HorizontalScrollBarVisibility="Disabled"
+                    VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding CommentThreadItems}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,0,0,18">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <!--  留言者頭像佔位  -->
+                                    <Border
+                                        Grid.Column="0"
+                                        Width="36"
+                                        Height="36"
+                                        Margin="0,2,12,0"
+                                        VerticalAlignment="Top"
+                                        Background="{StaticResource PanelRaisedBrush}"
+                                        BorderBrush="{StaticResource BorderStrongBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="18">
+                                        <TextBlock
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            FontFamily="Segoe MDL2 Assets"
+                                            FontSize="13"
+                                            Foreground="{StaticResource TextMutedBrush}"
+                                            Text="&#xE77B;" />
+                                    </Border>
+
+                                    <!--  留言內文 + YouTube 風格互動列  -->
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock
+                                            FontSize="13"
+                                            Foreground="{StaticResource TextBrush}"
+                                            LineHeight="20"
+                                            Text="{Binding TextOrigin}"
+                                            TextWrapping="Wrap" />
+
+                                        <StackPanel Margin="-6,6,0,0" Orientation="Horizontal">
+                                            <Button Style="{StaticResource CommentGhostButton}" ToolTip="喜歡">
+                                                <TextBlock
+                                                    FontFamily="Segoe MDL2 Assets"
+                                                    FontSize="12"
+                                                    Text="&#xE8E1;" />
+                                            </Button>
+                                            <Button
+                                                Margin="2,0,4,0"
+                                                Style="{StaticResource CommentGhostButton}"
+                                                ToolTip="不喜歡">
+                                                <TextBlock
+                                                    FontFamily="Segoe MDL2 Assets"
+                                                    FontSize="12"
+                                                    Text="&#xE8E0;" />
+                                            </Button>
+                                            <Button Content="Reply" Style="{StaticResource CommentGhostButton}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
         </Grid>
     </Grid>
 </Page>
