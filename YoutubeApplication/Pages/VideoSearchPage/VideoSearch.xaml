@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:converter="clr-namespace:YoutubeApplication.ValueConverter"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
     xmlns:local="clr-namespace:YoutubeApplication.Pages.VideoSearchPage"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:pagination="clr-namespace:YoutubeApplication.Components.PaginationComponent"
@@ -139,13 +140,18 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <Border x:Name="VideoCard" Style="{StaticResource VideoCard}">
+                                <i:Interaction.Triggers>
+                                    <i:EventTrigger EventName="MouseLeftButtonUp">
+                                        <i:InvokeCommandAction Command="{Binding VideoDetailCommand}" />
+                                    </i:EventTrigger>
+                                </i:Interaction.Triggers>
                                 <StackPanel>
 
                                     <!--  縮圖 + 右下角時長標籤  -->
                                     <Grid Height="158">
                                         <Rectangle RadiusX="6" RadiusY="6">
                                             <Rectangle.Fill>
-                                                <ImageBrush ImageSource="{Binding videoThumbnails}" Stretch="UniformToFill" />
+                                                <ImageBrush ImageSource="{Binding videoInfo.videoThumbnails}" Stretch="UniformToFill" />
                                             </Rectangle.Fill>
                                         </Rectangle>
 
@@ -162,7 +168,7 @@
                                                 FontFamily="Consolas"
                                                 FontSize="11"
                                                 Foreground="{StaticResource TextBrush}"
-                                                Text="{Binding duration, Converter={StaticResource TimeDurationConverter}}" />
+                                                Text="{Binding videoInfo.duration, Converter={StaticResource TimeDurationConverter}}" />
                                         </Border>
                                     </Grid>
 
@@ -184,7 +190,7 @@
                                             Stroke="{StaticResource BorderStrongBrush}"
                                             StrokeThickness="1">
                                             <Ellipse.Fill>
-                                                <ImageBrush ImageSource="{Binding channelThumbnails}" Stretch="UniformToFill" />
+                                                <ImageBrush ImageSource="{Binding videoInfo.channelThumbnails}" Stretch="UniformToFill" />
                                             </Ellipse.Fill>
                                         </Ellipse>
 
@@ -195,17 +201,17 @@
                                                 FontSize="13"
                                                 FontWeight="SemiBold"
                                                 Foreground="{StaticResource TextBrush}"
-                                                Text="{Binding title}"
+                                                Text="{Binding videoInfo.title}"
                                                 TextTrimming="CharacterEllipsis"
                                                 TextWrapping="Wrap"
-                                                ToolTip="{Binding title}" />
+                                                ToolTip="{Binding videoInfo.title}" />
 
                                             <!--  頻道名稱  -->
                                             <TextBlock
                                                 Margin="0,4,0,0"
                                                 FontSize="12"
                                                 Foreground="{StaticResource TextMutedBrush}"
-                                                Text="{Binding channelTitle}"
+                                                Text="{Binding videoInfo.channelTitle}"
                                                 TextTrimming="CharacterEllipsis" />
 
                                             <!--  觀看次數 • 上傳時間  -->
@@ -213,7 +219,7 @@
                                                 <TextBlock
                                                     FontSize="12"
                                                     Foreground="{StaticResource TextDimBrush}"
-                                                    Text="{Binding viewCount}" />
+                                                    Text="{Binding videoInfo.viewCount}" />
                                                 <TextBlock
                                                     Margin="4,0"
                                                     FontSize="12"
@@ -222,7 +228,7 @@
                                                 <TextBlock
                                                     FontSize="12"
                                                     Foreground="{StaticResource TextDimBrush}"
-                                                    Text="{Binding publishedAt, Converter={StaticResource PublishedAtConverter}}" />
+                                                    Text="{Binding videoInfo.publishedAt, Converter={StaticResource PublishedAtConverter}}" />
                                             </StackPanel>
                                         </StackPanel>
 

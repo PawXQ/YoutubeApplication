@@ -55,20 +55,17 @@ namespace YoutubeApplication.Presenter
 
             foreach (var item in responseResult.Data.items)
             {
-                SearchVideoDTO searchVideoDTO = new SearchVideoDTO();
+                VideoBasicInfo videoInfo = new VideoBasicInfo();
+                SearchVideoDTO searchVideoDTO = new SearchVideoDTO(videoInfo);
 
-                searchVideoDTO.title = item.snippet.title;
-                searchVideoDTO.videoId = item.id.videoId;
-                searchVideoDTO.channelTitle = item.snippet.channelTitle;
-                searchVideoDTO.publishedAt = item.snippet.publishedAt.ToString();
-                searchVideoDTO.videoThumbnails = item.snippet.thumbnails.medium.url;
-
-                //searchVideoDTO.viewCount = getVideoInfoResult.Data.items.FirstOrDefault(x => x.id == item.id.videoId).statistics.viewCount;
-                searchVideoDTO.viewCount = getVideoInfoResult.Data.items.FirstOrDefault(x => x.id == item.id.videoId)?.statistics?.viewCount ?? "0";
-                //searchVideoDTO.duration = getVideoInfoResult.Data.items.FirstOrDefault(x => x.id == item.id.videoId).contentDetails.duration;
-                searchVideoDTO.duration = getVideoInfoResult.Data.items.FirstOrDefault(x => x.id == item.id.videoId)?.contentDetails?.duration ?? "0";
-                //searchVideoDTO.channelThumbnails = getChannelsInfoResult.Data.items.FirstOrDefault(x => x.id == item.snippet.channelId).snippet.thumbnails.medium.url;
-                searchVideoDTO.channelThumbnails = getChannelsInfoResult.Data.items.FirstOrDefault(x => x.id == item.snippet.channelId)?.snippet?.thumbnails?.medium?.url ?? "0";
+                videoInfo.title = item.snippet.title;
+                videoInfo.videoId = item.id.videoId;
+                videoInfo.channelTitle = item.snippet.channelTitle;
+                videoInfo.publishedAt = item.snippet.publishedAt.ToString();
+                videoInfo.videoThumbnails = item.snippet.thumbnails.medium.url;
+                videoInfo.viewCount = getVideoInfoResult.Data.items.FirstOrDefault(x => x.id == item.id.videoId)?.statistics?.viewCount ?? "0";
+                videoInfo.duration = getVideoInfoResult.Data.items.FirstOrDefault(x => x.id == item.id.videoId)?.contentDetails?.duration ?? "0";
+                videoInfo.channelThumbnails = getChannelsInfoResult.Data.items.FirstOrDefault(x => x.id == item.snippet.channelId)?.snippet?.thumbnails?.medium?.url ?? "0";
 
                 searchVideoDTOs.Add(searchVideoDTO);
             }

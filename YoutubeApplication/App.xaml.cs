@@ -5,6 +5,7 @@ using System.Data;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
+using YoutubeApplication.Utility;
 
 namespace YoutubeApplication
 {
@@ -13,5 +14,6 @@ namespace YoutubeApplication
     /// </summary>
     public partial class App : Application
     {
+        internal static INavigationService NavigationService { get; set; }
     }
 }

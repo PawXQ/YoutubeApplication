@@ -42,6 +42,9 @@
       <SpecificVersion>False</SpecificVersion>
       <HintPath>..\..\..\console\HttpUtility\HttpUtility\bin\Debug\HttpUtility.dll</HintPath>
     </Reference>
+    <Reference Include="Microsoft.Xaml.Behaviors, Version=1.1.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Xaml.Behaviors.Wpf.1.1.161\lib\net462\Microsoft.Xaml.Behaviors.dll</HintPath>
+    </Reference>
     <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <HintPath>..\packages\Newtonsoft.Json.13.0.4\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
@@ -85,19 +88,28 @@
       <DependentUpon>PlayListForAddVideoItem.xaml</DependentUpon>
     </Compile>
     <Compile Include="Contract\PlayListItemContract.cs" />
+    <Compile Include="Contract\VideoDetailContract.cs" />
     <Compile Include="Contract\VideoSearchContract.cs" />
+    <Compile Include="Models\CommentThreadItem.cs" />
     <Compile Include="Models\OptionItem.cs" />
     <Compile Include="Models\PageIndexItem.cs" />
     <Compile Include="Models\PlayListDTO.cs" />
     <Compile Include="Models\PlayListVideoItemDTO.cs" />
     <Compile Include="Models\SearchFilter.cs" />
     <Compile Include="Models\SearchVideoDTO.cs" />
+    <Compile Include="Models\VideoDetailDTO.cs" />
+    <Compile Include="Models\VideoBasicInfo.cs" />
     <Compile Include="Models\VideoSearchQueryDTO.cs" />
+    <Compile Include="Pages\VideoDetailPage\VideoDetail.xaml.cs">
+      <DependentUpon>VideoDetail.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\VideoDetailPage\VideoDetailContext.cs" />
     <Compile Include="Pages\VideoSearchPage\VideoSearch.xaml.cs">
       <DependentUpon>VideoSearch.xaml</DependentUpon>
     </Compile>
     <Compile Include="Pages\VideoSearchPage\VideoSearchContext.cs" />
     <Compile Include="Presenter\PlayListItemPresenter.cs" />
+    <Compile Include="Presenter\VideoDetailPresenter.cs" />
     <Compile Include="Presenter\VideoSearchPresenter.cs" />
     <Compile Include="Utility\INavigationAware.cs" />
     <Compile Include="Utility\INavigationService.cs" />
@@ -130,6 +142,10 @@
       <DependentUpon>MainWindow.xaml</DependentUpon>
       <SubType>Code</SubType>
     </Compile>
+    <Page Include="Pages\VideoDetailPage\VideoDetail.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="Pages\VideoSearchPage\VideoSearch.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>

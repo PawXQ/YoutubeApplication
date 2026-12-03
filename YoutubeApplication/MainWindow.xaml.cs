@@ -27,10 +27,10 @@ namespace YoutubeApplication
             InitializeComponent();
             //DataContext = new MainViewModel();
 
-            INavigationService navigationService = new NavigationService();
-            navigationService.SetFrame(frame);
+            App.NavigationService = new NavigationService();
+            App.NavigationService.SetFrame(frame);
 
-            DataContext = new MainViewModel(navigationService);
+            DataContext = new MainViewModel(App.NavigationService);
         }
 
         private void MinimizeWindow_Click(object sender, RoutedEventArgs e)
