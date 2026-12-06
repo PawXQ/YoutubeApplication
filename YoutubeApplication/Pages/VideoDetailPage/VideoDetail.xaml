@@ -264,12 +264,17 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="2.3*" />
                 <ColumnDefinition Width="16" />
-                <ColumnDefinition Width="*" MinWidth="300" MaxWidth="460" />
+                <ColumnDefinition
+                    Width="*"
+                    MinWidth="300"
+                    MaxWidth="460" />
             </Grid.ColumnDefinitions>
 
-            <!--  ============================================================
-                  左側欄：影片播放區 + 標題 + 頻道互動列 + 可折疊資訊欄
-                  ============================================================  -->
+            <!--
+                ============================================================
+                左側欄：影片播放區 + 標題 + 頻道互動列 + 可折疊資訊欄
+                ============================================================
+            -->
             <ScrollViewer
                 Grid.Column="0"
                 Padding="0,0,6,0"
@@ -432,8 +437,8 @@
                         <Button
                             Grid.Column="2"
                             Margin="0,0,12,0"
-                            VerticalAlignment="Center"
                             Padding="14,0"
+                            VerticalAlignment="Center"
                             Style="{StaticResource PrimaryButton}">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock
@@ -596,9 +601,7 @@
                                 </TextBlock>
 
                                 <!--  展開後才顯示的收合按鈕（僅此按鈕可收合）  -->
-                                <ToggleButton
-                                    Margin="-10,10,0,0"
-                                    IsChecked="{Binding IsChecked, ElementName=DescriptionExpandToggle, Mode=TwoWay}">
+                                <ToggleButton Margin="-10,10,0,0" IsChecked="{Binding IsChecked, ElementName=DescriptionExpandToggle, Mode=TwoWay}">
                                     <ToggleButton.Style>
                                         <Style BasedOn="{StaticResource ShowLessToggleButton}" TargetType="ToggleButton">
                                             <Setter Property="Visibility" Value="Collapsed" />
@@ -622,9 +625,11 @@
                 </StackPanel>
             </ScrollViewer>
 
-            <!--  ============================================================
-                  右側欄：留言功能（固定頂部）+ 留言串（獨立捲動）
-                  ============================================================  -->
+            <!--
+                ============================================================
+                右側欄：留言功能（固定頂部）+ 留言串（獨立捲動）
+                ============================================================
+            -->
             <Grid Grid.Column="2">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -739,41 +744,95 @@
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
 
-                                    <!--  留言者頭像佔位  -->
-                                    <Border
+                                    <!--  留言者頭像（底層為預設圖示，上層載入 AuthorProfileImageUrl）  -->
+                                    <Grid
                                         Grid.Column="0"
                                         Width="36"
                                         Height="36"
                                         Margin="0,2,12,0"
                                         VerticalAlignment="Top"
-                                        Background="{StaticResource PanelRaisedBrush}"
-                                        BorderBrush="{StaticResource BorderStrongBrush}"
-                                        BorderThickness="1"
-                                        CornerRadius="18">
-                                        <TextBlock
-                                            HorizontalAlignment="Center"
-                                            VerticalAlignment="Center"
-                                            FontFamily="Segoe MDL2 Assets"
-                                            FontSize="13"
-                                            Foreground="{StaticResource TextMutedBrush}"
-                                            Text="&#xE77B;" />
-                                    </Border>
+                                        Cursor="Hand"
+                                        ToolTip="{Binding AuthorChannelUrl}">
+                                        <Border
+                                            Background="{StaticResource PanelRaisedBrush}"
+                                            BorderBrush="{StaticResource BorderStrongBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="18">
+                                            <TextBlock
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                                FontFamily="Segoe MDL2 Assets"
+                                                FontSize="13"
+                                                Foreground="{StaticResource TextMutedBrush}"
+                                                Text="&#xE77B;" />
+                                        </Border>
+                                        <Ellipse
+                                            Stroke="{StaticResource BorderStrongBrush}"
+                                            StrokeThickness="1">
+                                            <Ellipse.Fill>
+                                                <ImageBrush ImageSource="{Binding AuthorProfileImageUrl}" Stretch="UniformToFill" />
+                                            </Ellipse.Fill>
+                                        </Ellipse>
+                                    </Grid>
 
-                                    <!--  留言內文 + YouTube 風格互動列  -->
+                                    <!--  留言者資訊 + 留言內文 + YouTube 風格互動列  -->
                                     <StackPanel Grid.Column="1">
+                                        <!--  作者名稱 + 發布時間  -->
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock
+                                                VerticalAlignment="Center"
+                                                Cursor="Hand"
+                                                FontSize="12.5"
+                                                FontWeight="SemiBold"
+                                                Foreground="{StaticResource TextBrush}"
+                                                Text="{Binding AuthorDisplayName}"
+                                                ToolTip="{Binding AuthorChannelUrl}" />
+                                            <TextBlock
+                                                Margin="8,0,0,0"
+                                                VerticalAlignment="Center"
+                                                FontSize="11.5"
+                                                Foreground="{StaticResource TextDimBrush}"
+                                                Text="{Binding PublishedAt, Converter={StaticResource PublishedAtConverter}}"
+                                                ToolTip="{Binding PublishedAt, StringFormat=yyyy-MM-dd HH:mm}" />
+                                        </StackPanel>
+
+                                        <!--  留言內文  -->
                                         <TextBlock
+                                            Margin="0,4,0,0"
                                             FontSize="13"
                                             Foreground="{StaticResource TextBrush}"
                                             LineHeight="20"
                                             Text="{Binding TextOrigin}"
                                             TextWrapping="Wrap" />
 
+                                        <!--  互動列：讚（含 LikeCount） / 倒讚 / Reply  -->
                                         <StackPanel Margin="-6,6,0,0" Orientation="Horizontal">
                                             <Button Style="{StaticResource CommentGhostButton}" ToolTip="喜歡">
-                                                <TextBlock
-                                                    FontFamily="Segoe MDL2 Assets"
-                                                    FontSize="12"
-                                                    Text="&#xE8E1;" />
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock
+                                                        VerticalAlignment="Center"
+                                                        FontFamily="Segoe MDL2 Assets"
+                                                        FontSize="12"
+                                                        Text="&#xE8E1;" />
+                                                    <TextBlock
+                                                        Margin="5,0,0,0"
+                                                        VerticalAlignment="Center"
+                                                        FontSize="11.5"
+                                                        FontWeight="Normal"
+                                                        Foreground="{StaticResource TextMutedBrush}"
+                                                        Text="{Binding LikeCount}">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Visibility" Value="Visible" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding LikeCount}" Value="0">
+                                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                </StackPanel>
                                             </Button>
                                             <Button
                                                 Margin="2,0,4,0"

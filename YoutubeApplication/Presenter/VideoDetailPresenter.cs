@@ -1,4 +1,4 @@
-﻿using HttpUtility.Model;
+using HttpUtility.Model;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -37,10 +37,20 @@ namespace YoutubeApplication.Presenter
 
 
             videoDetailDTO.description = videolInfo.Data.items[0].snippet.description;
-            videoDetailDTO.commentThreadItem = videoCommentThread.Data.items.Select(x => new CommentThreadItem()
+            videoDetailDTO.commentThreadItem = videoCommentThread.Data.items.Select(x =>
             {
-                TextOrigin = x.snippet.topLevelComment.snippet.textOriginal,
-                ToplevelcommentId = x.snippet.topLevelComment.id,
+                var snippet = x.snippet.topLevelComment.snippet;
+                return new CommentThreadItem()
+                {
+                    ToplevelcommentId = x.snippet.topLevelComment.id,
+                    TextOrigin = snippet.textOriginal,
+                    AuthorDisplayName = snippet.authorDisplayName,
+                    AuthorProfileImageUrl = snippet.authorProfileImageUrl,
+                    AuthorChannelUrl = snippet.authorChannelUrl,
+                    AuthorChannelId = snippet.authorChannelId.value,
+                    LikeCount = snippet.likeCount,
+                    PublishedAt = snippet.publishedAt,
+                };
             }).ToList();
             videoDetailDTO.channelSubscriber = channelsInfo.Data.items[0].statistics.subscriberCount;
 

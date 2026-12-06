@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -10,5 +10,11 @@ namespace YoutubeApplication.Models
     {
         public string TextOrigin { get; set; }
         public string ToplevelcommentId { get; set; }
+        public string AuthorDisplayName { get; set; }
+        public string AuthorProfileImageUrl { get; set; }
+        public string AuthorChannelUrl { get; set; }
+        public string AuthorChannelId { get; set; }
+        public int LikeCount { get; set; }
+        public DateTime PublishedAt { get; set; }
     }
 }
