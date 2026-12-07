@@ -17,6 +17,8 @@ namespace YoutubeApplication.Models
         public List<CommentThreadItem> commentThreadItem { get; set; }
         public string channelSubscriber { get; set; }
         public string description { get; set; }
+        public string channelId { get; set; }
+        public string videoRating { get; set; }
 
         public VideoDetailDTO(VideoBasicInfo videoInfo)
         {

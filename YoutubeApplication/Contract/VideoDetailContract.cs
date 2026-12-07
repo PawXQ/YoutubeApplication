@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using YoutubeApi.Enum;
 using YoutubeApi.Model;
 using YoutubeApplication.Models;
 using YoutubeApplication.Utility;
@@ -19,11 +20,15 @@ namespace YoutubeApplication.Contract
             Task<ResponseResult<GetChannelsInfo>> GetChannelsInfo(string channelsId);
             Task<ResponseResult<GetVideoInfo>> GetVideoInfo(string id);
             Task GetOwnPlayList();
+            Task SubscriptionChannel(string channelId);
+            void VideoRating(string id, VideoRating videoRating);
+            Task<ResponseResult<VideoRatingInfo>> GetVideoRatingInfo(string id);
         }
 
         internal interface IVideoDetailView
         {
             void RenderVideoDetail(VideoDetailDTO videoDetailDTO);
+            void RenderOwnPlayList(List<PlayListDTO> playListDTOs);
         }
     }
 }

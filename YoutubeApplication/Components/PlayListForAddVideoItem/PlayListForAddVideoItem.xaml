@@ -9,7 +9,6 @@
     d:DesignWidth="800"
     mc:Ignorable="d">
 
-
     <UserControl.Resources>
         <!--  播放清單項目列：滑過時呈現微亮金屬底色  -->
         <Style x:Key="PlaylistItemRow" TargetType="Border">

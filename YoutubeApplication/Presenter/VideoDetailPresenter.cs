@@ -1,10 +1,12 @@
 using HttpUtility.Model;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using YoutubeApi;
+using YoutubeApi.Enum;
 using YoutubeApi.Model;
 using YoutubeApplication.Models;
 using static YoutubeApplication.Contract.VideoDetailContract;
@@ -16,6 +18,8 @@ namespace YoutubeApplication.Presenter
     {
         IVideoDetailView _videoDetailView;
         YoutubeContext youtubeContext;
+
+        private ConcurrentBag<PlayListDTO> playListDTOs = new ConcurrentBag<PlayListDTO>();
 
         public VideoDetailPresenter(IVideoDetailView videoDerailView)
         {
@@ -33,6 +37,7 @@ namespace YoutubeApplication.Presenter
             ResponseResult<GetVideoInfo> videolInfo = await GetVideoInfo(videoBasicInfo.videoId);
 
             string channelId = videolInfo.Data.items[0].snippet.channelId;
+            videoDetailDTO.channelId = channelId;
             ResponseResult<GetChannelsInfo> channelsInfo = await GetChannelsInfo(channelId);
 
 
@@ -54,6 +59,9 @@ namespace YoutubeApplication.Presenter
             }).ToList();
             videoDetailDTO.channelSubscriber = channelsInfo.Data.items[0].statistics.subscriberCount;
 
+            ResponseResult<VideoRatingInfo> videoRatingInfo = await GetVideoRatingInfo(videoBasicInfo.videoId);
+            videoDetailDTO.videoRating = videoRatingInfo.Data.items[0].rating;
+
             this._videoDetailView.RenderVideoDetail(videoDetailDTO);
         }
 
@@ -72,9 +80,38 @@ namespace YoutubeApplication.Presenter
             return youtubeContext.Video.GetVideoInfoAsync(id); ;
         }
 
-        public Task GetOwnPlayList()
+        public async Task GetOwnPlayList()
         {
-            throw new NotImplementedException();
+            ResponseResult<GetPlayList> responseResult = await youtubeContext.PlayList.GetPlayListAsync();
+            playListDTOs = new ConcurrentBag<PlayListDTO>();
+
+            foreach (var item in responseResult.Data.items)
+            {
+                PlayListDTO playListDTO = new PlayListDTO();
+
+                playListDTO.PlaylistId = item.id;
+                playListDTO.Title = item.snippet.title;
+                playListDTO.Thumbnails = item.snippet.thumbnails.medium.url;
+
+                playListDTOs.Add(playListDTO);
+            }
+
+            this._videoDetailView.RenderOwnPlayList(playListDTOs.ToList());
+        }
+
+        public async Task SubscriptionChannel(string channelId)
+        {
+            _ = await youtubeContext.Subscription.SubscriptionChannelAsync(channelId);
+        }
+
+        public void VideoRating(string id, VideoRating videoRating)
+        {
+            youtubeContext.Video.VideoRatingAsync(id, videoRating);
+        }
+
+        public Task<ResponseResult<VideoRatingInfo>> GetVideoRatingInfo(string id)
+        {
+            return youtubeContext.Video.GetVideoRatingInfoAsync(id);
         }
     }
 }

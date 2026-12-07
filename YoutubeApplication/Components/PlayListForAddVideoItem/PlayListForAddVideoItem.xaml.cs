@@ -46,8 +46,8 @@ namespace YoutubeApplication.Components.PlayListForAddVideoItem
 
         public ICommand RemoveVideoItemPlayListCommand
         {
-            get => (ICommand)GetValue(AddVideoItemPlayListCommandProperty);
-            set => SetValue(AddVideoItemPlayListCommandProperty, value);
+            get => (ICommand)GetValue(RemoveVideoItemPlayListCommandProperty);
+            set => SetValue(RemoveVideoItemPlayListCommandProperty, value);
         }
     }
 }

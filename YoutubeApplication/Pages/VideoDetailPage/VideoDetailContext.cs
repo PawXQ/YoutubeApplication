@@ -5,9 +5,12 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using System.Windows.Input;
+using YoutubeApi.Enum;
 using YoutubeApplication.Models;
 using YoutubeApplication.Presenter;
 using YoutubeApplication.Utility;
+using static YoutubeApplication.Contract.PlayListItemContract;
 using static YoutubeApplication.Contract.VideoDetailContract;
 
 namespace YoutubeApplication.Pages.VideoDetailPage
@@ -16,21 +19,59 @@ namespace YoutubeApplication.Pages.VideoDetailPage
     internal class VideoDetailContext : IVideoDetailView, INavigationAware
     {
         IVideoDetailPresenter _videoDetailPresenter;
+        IPlayListItemPresenter _playListItemPresenter;
+
+
+        public ICommand AddVideoItemPlayListCommand { get; set; }
+        public ICommand RemoveVideoItemPlayListCommand { get; set; }
+        public ICommand GetPlayListsCommand { get; set; }
+        public ICommand SubscribeChannelCommand { get; set; }
+        public ICommand VideoRatingCommand { get; set; }
+
 
         public VideoDetailDTO VideoDetailDTO { get; private set; }
 
         public ObservableCollection<CommentThreadItem> CommentThreadItems { get; private set; } = new ObservableCollection<CommentThreadItem>(); // for CommentThreadItem
+
+        public ObservableCollection<PlayListDTO> PlayListDTOs { get; set; }
+
+        public string VideoRating { get; set; }
+
         public VideoDetailContext()
         {
             this._videoDetailPresenter = new VideoDetailPresenter(this);
+            this._playListItemPresenter = new PlayListItemPresenter();
+
+            AddVideoItemPlayListCommand = new RelayCommand<PlayListDTO>(playList =>
+            {
+                _playListItemPresenter.AddVideoToPlayList(playList.PlaylistId, VideoDetailDTO.videoInfo.videoId);
+            }, (x) => true);
+
+            RemoveVideoItemPlayListCommand = new RelayCommand<PlayListDTO>(playList =>
+            {
+                _playListItemPresenter.RemoveVideoFromPlayList(playList.PlaylistId, VideoDetailDTO.videoInfo.videoId);
+            }, (x) => true);
+
+            this.GetPlayListsCommand = new RelayCommand(() => _videoDetailPresenter.GetOwnPlayList(), () => true);
+
+            this.SubscribeChannelCommand = new RelayCommand(() =>
+            {
+                _videoDetailPresenter.SubscriptionChannel(this.VideoDetailDTO.channelId);
+            }, () => true);
+
+            this.VideoRatingCommand = new RelayCommand<string>((x) =>
+            {
+                VideoRating videoRating = (VideoRating)Enum.Parse(typeof(VideoRating), x);
+                _videoDetailPresenter.VideoRating(VideoDetailDTO.videoInfo.videoId, videoRating);
+            }, (x) => true);
         }
 
         public void RenderVideoDetail(VideoDetailDTO videoDetailDTO)
         {
             this.VideoDetailDTO = videoDetailDTO;
             this.CommentThreadItems = new ObservableCollection<CommentThreadItem>(videoDetailDTO.commentThreadItem);
+            this.VideoRating = videoDetailDTO.videoRating;
         }
-
 
         public async Task OnNavigated(object data)
         {
@@ -40,6 +81,11 @@ namespace YoutubeApplication.Pages.VideoDetailPage
                       videoInfo
                   );
             }
+        }
+
+        public void RenderOwnPlayList(List<PlayListDTO> playListDTOs)
+        {
+            this.PlayListDTOs = new ObservableCollection<PlayListDTO>(playListDTOs);
         }
     }
 }

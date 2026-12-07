@@ -6,6 +6,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:local="clr-namespace:YoutubeApplication.Pages.VideoDetailPage"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:playListForAddVideoItem="clr-namespace:YoutubeApplication.Components.PlayListForAddVideoItem"
     xmlns:sys="clr-namespace:System;assembly=mscorlib"
     Title="VideoDetail"
     d:DesignHeight="720"
@@ -44,6 +45,14 @@
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="{StaticResource ControlPressedBrush}" />
                             </Trigger>
+                            <DataTrigger Binding="{Binding VideoRating}" Value="like">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource PrimaryBrush}" />
+                                <Setter Property="Foreground" Value="{StaticResource TextDarkBrush}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding VideoRating}" Value="Like">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource PrimaryBrush}" />
+                                <Setter Property="Foreground" Value="{StaticResource TextDarkBrush}" />
+                            </DataTrigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -73,6 +82,14 @@
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="{StaticResource ControlPressedBrush}" />
                             </Trigger>
+                            <DataTrigger Binding="{Binding VideoRating}" Value="dislike">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource PrimaryBrush}" />
+                                <Setter Property="Foreground" Value="{StaticResource TextDarkBrush}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding VideoRating}" Value="Dislike">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource PrimaryBrush}" />
+                                <Setter Property="Foreground" Value="{StaticResource TextDarkBrush}" />
+                            </DataTrigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -439,6 +456,7 @@
                             Margin="0,0,12,0"
                             Padding="14,0"
                             VerticalAlignment="Center"
+                            Command="{Binding SubscribeChannelCommand}"
                             Style="{StaticResource PrimaryButton}">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock
@@ -467,7 +485,11 @@
                                 CornerRadius="17"
                                 SnapsToDevicePixels="True">
                                 <StackPanel Orientation="Horizontal">
-                                    <Button Style="{StaticResource SegmentLeftButton}" ToolTip="喜歡">
+                                    <Button
+                                        Command="{Binding VideoRatingCommand}"
+                                        CommandParameter="Like"
+                                        Style="{StaticResource SegmentLeftButton}"
+                                        ToolTip="喜歡">
                                         <StackPanel Orientation="Horizontal">
                                             <TextBlock
                                                 Margin="0,0,6,0"
@@ -485,7 +507,11 @@
                                         VerticalAlignment="Center"
                                         Fill="{StaticResource DividerBrush}" />
 
-                                    <Button Style="{StaticResource SegmentRightButton}" ToolTip="不喜歡">
+                                    <Button
+                                        Command="{Binding VideoRatingCommand}"
+                                        CommandParameter="Dislike"
+                                        Style="{StaticResource SegmentRightButton}"
+                                        ToolTip="不喜歡">
                                         <StackPanel Orientation="Horizontal">
                                             <TextBlock
                                                 Margin="0,0,6,0"
@@ -500,8 +526,10 @@
                             </Border>
 
                             <!--  Save PlayList 按鈕  -->
-                            <Button
+                            <ToggleButton
+                                x:Name="AddPlayListButton"
                                 Padding="12,0"
+                                Command="{Binding GetPlayListsCommand}"
                                 Style="{StaticResource MinimalButton}"
                                 ToolTip="儲存至播放清單">
                                 <StackPanel Orientation="Horizontal">
@@ -513,7 +541,19 @@
                                         Text="&#xE8FD;" />
                                     <TextBlock VerticalAlignment="Center" Text="Save PlayList" />
                                 </StackPanel>
-                            </Button>
+                            </ToggleButton>
+                            <Popup
+                                AllowsTransparency="True"
+                                IsOpen="{Binding IsChecked, ElementName=AddPlayListButton}"
+                                Placement="Right"
+                                PlacementTarget="{Binding ElementName=AddPlayListButton}"
+                                PopupAnimation="Fade"
+                                StaysOpen="False">
+
+                                <playListForAddVideoItem:PlayListForAddVideoItem AddVideoItemPlayListCommand="{Binding AddVideoItemPlayListCommand}" RemoveVideoItemPlayListCommand="{Binding RemoveVideoItemPlayListCommand}" />
+
+                            </Popup>
+
                         </StackPanel>
                     </Grid>
 
@@ -766,9 +806,7 @@
                                                 Foreground="{StaticResource TextMutedBrush}"
                                                 Text="&#xE77B;" />
                                         </Border>
-                                        <Ellipse
-                                            Stroke="{StaticResource BorderStrongBrush}"
-                                            StrokeThickness="1">
+                                        <Ellipse Stroke="{StaticResource BorderStrongBrush}" StrokeThickness="1">
                                             <Ellipse.Fill>
                                                 <ImageBrush ImageSource="{Binding AuthorProfileImageUrl}" Stretch="UniformToFill" />
                                             </Ellipse.Fill>
