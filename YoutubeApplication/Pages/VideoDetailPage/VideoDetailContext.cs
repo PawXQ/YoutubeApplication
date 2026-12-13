@@ -36,6 +36,7 @@ namespace YoutubeApplication.Pages.VideoDetailPage
         public ObservableCollection<PlayListDTO> PlayListDTOs { get; set; }
 
         public string VideoRating { get; set; }
+        public bool IsSubscription { get; set; }
 
         public VideoDetailContext()
         {
@@ -62,7 +63,7 @@ namespace YoutubeApplication.Pages.VideoDetailPage
             this.VideoRatingCommand = new RelayCommand<string>((x) =>
             {
                 VideoRating videoRating = (VideoRating)Enum.Parse(typeof(VideoRating), x);
-                _videoDetailPresenter.VideoRating(VideoDetailDTO.videoInfo.videoId, videoRating);
+                _videoDetailPresenter.VideoRatingAsync(VideoDetailDTO.videoInfo.videoId, videoRating);
             }, (x) => true);
         }
 
@@ -86,6 +87,16 @@ namespace YoutubeApplication.Pages.VideoDetailPage
         public void RenderOwnPlayList(List<PlayListDTO> playListDTOs)
         {
             this.PlayListDTOs = new ObservableCollection<PlayListDTO>(playListDTOs);
+        }
+
+        public void RenderVideoRating(string videoRating)
+        {
+            this.VideoRating = videoRating;
+        }
+
+        public void RenderVideoCahnnelSubscription(bool isSubscription)
+        {
+            this.IsSubscription = isSubscription;
         }
     }
 }

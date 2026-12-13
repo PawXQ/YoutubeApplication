@@ -21,14 +21,19 @@ namespace YoutubeApplication.Contract
             Task<ResponseResult<GetVideoInfo>> GetVideoInfo(string id);
             Task GetOwnPlayList();
             Task SubscriptionChannel(string channelId);
-            void VideoRating(string id, VideoRating videoRating);
-            Task<ResponseResult<VideoRatingInfo>> GetVideoRatingInfo(string id);
+            void VideoRatingAsync(string id, VideoRating videoRating);
+            Task<ResponseResult<VideoRatingInfo>> GetVideoRatingInfoAsync(string id);
+            void GetVideoRatingInfo(string id);
+            Task<ResponseResult<GetSubScriptionChannel>> GetSubscriptionChannelByIdAsync(string channelId);
+            void GetSubscriptionChannelById(string channeId);
         }
 
         internal interface IVideoDetailView
         {
             void RenderVideoDetail(VideoDetailDTO videoDetailDTO);
             void RenderOwnPlayList(List<PlayListDTO> playListDTOs);
+            void RenderVideoRating(string videoRating);
+            void RenderVideoCahnnelSubscription(bool isSubscription);
         }
     }
 }

@@ -16,6 +16,47 @@
     <Page.Resources>
         <converter:TimeDurationConverter x:Key="TimeDurationConverter" />
         <converter:PublishedAtConverter x:Key="PublishedAtConverter" />
+        <converter:SubscriptionTextConverter x:Key="SubscriptionTextConverter" />
+
+        <!--  訂閱按鈕樣式：未訂閱為鈦銀高對比（Primary），已訂閱切換為沉穩槍灰金屬  -->
+        <Style
+            x:Key="SubscribeButtonStyle"
+            BasedOn="{StaticResource PrimaryButton}"
+            TargetType="Button">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsSubscription}" Value="True">
+                    <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="Button">
+                                <Border
+                                    x:Name="Bd"
+                                    Background="{StaticResource ControlBrush}"
+                                    BorderBrush="{StaticResource BorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="17"
+                                    SnapsToDevicePixels="True">
+                                    <ContentPresenter
+                                        Margin="{TemplateBinding Padding}"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center" />
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Bd" Property="Background" Value="{StaticResource ControlHoverBrush}" />
+                                        <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource HighlightBorderBrush}" />
+                                        <Setter TargetName="Bd" Property="Effect" Value="{StaticResource HoverGlow}" />
+                                    </Trigger>
+                                    <Trigger Property="IsPressed" Value="True">
+                                        <Setter TargetName="Bd" Property="Background" Value="{StaticResource ControlPressedBrush}" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
 
         <!--  Like / Dislike 膠囊按鈕群組內部的單側按鈕  -->
         <Style x:Key="SegmentLeftButton" TargetType="Button">
@@ -450,22 +491,33 @@
                             </StackPanel>
                         </StackPanel>
 
-                        <!--  Subscribe 按鈕  -->
+                        <!--  Subscribe 按鈕（依 IsSubscription 切換外觀與「已訂閱 / 未訂閱」文字）  -->
                         <Button
                             Grid.Column="2"
                             Margin="0,0,12,0"
                             Padding="14,0"
                             VerticalAlignment="Center"
                             Command="{Binding SubscribeChannelCommand}"
-                            Style="{StaticResource PrimaryButton}">
+                            Style="{StaticResource SubscribeButtonStyle}"
+                            ToolTip="{Binding IsSubscription, Converter={StaticResource SubscriptionTextConverter}}">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock
                                     Margin="0,0,6,0"
                                     VerticalAlignment="Center"
                                     FontFamily="Segoe MDL2 Assets"
-                                    FontSize="12"
-                                    Text="&#xEA8F;" />
-                                <TextBlock VerticalAlignment="Center" Text="Subscribe" />
+                                    FontSize="12">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Text" Value="&#xEA8F;" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsSubscription}" Value="True">
+                                                    <Setter Property="Text" Value="&#xE73E;" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <TextBlock VerticalAlignment="Center" Text="{Binding IsSubscription, Converter={StaticResource SubscriptionTextConverter}}" />
                             </StackPanel>
                         </Button>
 

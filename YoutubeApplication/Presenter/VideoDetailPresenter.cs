@@ -59,7 +59,7 @@ namespace YoutubeApplication.Presenter
             }).ToList();
             videoDetailDTO.channelSubscriber = channelsInfo.Data.items[0].statistics.subscriberCount;
 
-            ResponseResult<VideoRatingInfo> videoRatingInfo = await GetVideoRatingInfo(videoBasicInfo.videoId);
+            ResponseResult<VideoRatingInfo> videoRatingInfo = await GetVideoRatingInfoAsync(videoBasicInfo.videoId);
             videoDetailDTO.videoRating = videoRatingInfo.Data.items[0].rating;
 
             this._videoDetailView.RenderVideoDetail(videoDetailDTO);
@@ -101,17 +101,59 @@ namespace YoutubeApplication.Presenter
 
         public async Task SubscriptionChannel(string channelId)
         {
-            _ = await youtubeContext.Subscription.SubscriptionChannelAsync(channelId);
+            ResponseResult<GetSubScriptionChannel> getSubScriptionChannel = await GetSubscriptionChannelByIdAsync(channelId);
+
+            if (getSubScriptionChannel.Data.items.Length == 0)
+            {
+                await youtubeContext.Subscription.SubscriptionChannelAsync(channelId);
+            }
+            else
+            {
+                await youtubeContext.Subscription.UnScriptionChannelAsync(getSubScriptionChannel.Data.items[0].id);
+            }
+
+            GetSubscriptionChannelById(channelId);
         }
 
-        public void VideoRating(string id, VideoRating videoRating)
+        public async void VideoRatingAsync(string id, VideoRating videoRating)
         {
-            youtubeContext.Video.VideoRatingAsync(id, videoRating);
+            ResponseResult<VideoRatingInfo> videoRatingInfo = await GetVideoRatingInfoAsync(id);
+
+            string currenrVideoRatingInfo = videoRatingInfo.Data.items[0].rating;
+
+            if (videoRating == VideoRating.Like && currenrVideoRatingInfo == "like") videoRating = VideoRating.None;
+            else if (videoRating == VideoRating.Dislike && currenrVideoRatingInfo == "dislike") videoRating = VideoRating.None;
+
+            await youtubeContext.Video.VideoRatingAsync(id, videoRating);
+            GetVideoRatingInfo(id);
         }
 
-        public Task<ResponseResult<VideoRatingInfo>> GetVideoRatingInfo(string id)
+        public async void GetVideoRatingInfo(string id)
+        {
+            ResponseResult<VideoRatingInfo> videoRatingInfo = await GetVideoRatingInfoAsync(id);
+
+            this._videoDetailView.RenderVideoRating(videoRatingInfo.Data.items[0].rating);
+        }
+
+        public Task<ResponseResult<VideoRatingInfo>> GetVideoRatingInfoAsync(string id)
         {
             return youtubeContext.Video.GetVideoRatingInfoAsync(id);
+        }
+
+        public async void GetSubscriptionChannelById(string channelId)
+        {
+            bool isSubscription = false;
+            ResponseResult<GetSubScriptionChannel> getSubScriptionChannel = await GetSubscriptionChannelByIdAsync(channelId);
+
+            if (getSubScriptionChannel.Data.items.Length != 0) isSubscription = true;
+
+            this._videoDetailView.RenderVideoCahnnelSubscription(isSubscription);
+        }
+
+
+        public Task<ResponseResult<GetSubScriptionChannel>> GetSubscriptionChannelByIdAsync(string channelId)
+        {
+            return youtubeContext.Subscription.GetSubscriptionByChannelIdAsync(channelId);
         }
     }
 }
