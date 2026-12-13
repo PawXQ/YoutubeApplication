@@ -116,8 +116,10 @@
     <Compile Include="Utility\NavigationService.cs" />
     <Compile Include="Utility\RelayCommand.cs" />
     <Compile Include="ValueConverter\PublishedAtConverter.cs" />
+    <Compile Include="ValueConverter\SubscribeCountTextConverter.cs" />
     <Compile Include="ValueConverter\SubscriptionTextConverter.cs" />
     <Compile Include="ValueConverter\TimeDurationConverter.cs" />
+    <Compile Include="ValueConverter\ViewCountTextConverter.cs" />
     <Page Include="Components\FilterComponent\Filter.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>

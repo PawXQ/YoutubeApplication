@@ -17,6 +17,8 @@
         <converter:TimeDurationConverter x:Key="TimeDurationConverter" />
         <converter:PublishedAtConverter x:Key="PublishedAtConverter" />
         <converter:SubscriptionTextConverter x:Key="SubscriptionTextConverter" />
+        <converter:SubscribeCountTextConverter x:Key="SubscribeCountTextConverter" />
+        <converter:ViewCountTextConverter x:Key="ViewCountTextConverter" />
 
         <!--  訂閱按鈕樣式：未訂閱為鈦銀高對比（Primary），已訂閱切換為沉穩槍灰金屬  -->
         <Style
@@ -482,7 +484,7 @@
                                 <TextBlock
                                     FontSize="12"
                                     Foreground="{StaticResource TextMutedBrush}"
-                                    Text="{Binding VideoDetailDTO.channelSubscriber}" />
+                                    Text="{Binding VideoDetailDTO.channelSubscriber, Converter={StaticResource SubscribeCountTextConverter}}" />
                                 <TextBlock
                                     Margin="4,0,0,0"
                                     FontSize="12"
@@ -633,7 +635,7 @@
                                         FontSize="13"
                                         FontWeight="SemiBold"
                                         Foreground="{StaticResource TextBrush}"
-                                        Text="{Binding VideoDetailDTO.videoInfo.viewCount}" />
+                                        Text="{Binding VideoDetailDTO.videoInfo.viewCount, Converter={StaticResource ViewCountTextConverter}}" />
                                     <TextBlock
                                         Margin="4,0,0,0"
                                         FontSize="13"
