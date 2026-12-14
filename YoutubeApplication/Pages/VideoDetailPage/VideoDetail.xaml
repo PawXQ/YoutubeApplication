@@ -4,10 +4,12 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:converter="clr-namespace:YoutubeApplication.ValueConverter"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:helper="clr-namespace:YoutubeApplication.Utility"
     xmlns:local="clr-namespace:YoutubeApplication.Pages.VideoDetailPage"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:playListForAddVideoItem="clr-namespace:YoutubeApplication.Components.PlayListForAddVideoItem"
     xmlns:sys="clr-namespace:System;assembly=mscorlib"
+    xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
     Title="VideoDetail"
     d:DesignHeight="720"
     d:DesignWidth="1280"
@@ -343,6 +345,10 @@
                 <StackPanel>
 
                     <!--  1. 影片播放區（暫以影片縮圖代替）  -->
+                    <!--<wv2:WebView2
+                        Width="500"
+                        Height="500"
+                        helper:WebView2Helper.VideoId="{Binding videoId}" />-->
                     <Border
                         Height="420"
                         Background="#0B0B0D"
@@ -351,88 +357,7 @@
                         CornerRadius="12"
                         Effect="{StaticResource PanelShadow}"
                         SnapsToDevicePixels="True">
-                        <Grid>
-                            <!--  影片主視覺圖像  -->
-                            <Rectangle RadiusX="11" RadiusY="11">
-                                <Rectangle.Fill>
-                                    <ImageBrush ImageSource="{Binding VideoDetailDTO.videoInfo.videoThumbnails}" Stretch="UniformToFill" />
-                                </Rectangle.Fill>
-                            </Rectangle>
-
-                            <!--  底部微漸層遮罩  -->
-                            <Border
-                                Height="90"
-                                VerticalAlignment="Bottom"
-                                CornerRadius="0,0,11,11"
-                                IsHitTestVisible="False">
-                                <Border.Background>
-                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                        <GradientStop Offset="0" Color="#00000000" />
-                                        <GradientStop Offset="1" Color="#CC0C0C0E" />
-                                    </LinearGradientBrush>
-                                </Border.Background>
-                            </Border>
-
-                            <!--  中央播放圖示佔位  -->
-                            <Border
-                                Width="68"
-                                Height="48"
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"
-                                Background="#B816161A"
-                                BorderBrush="{StaticResource HighlightBorderBrush}"
-                                BorderThickness="1"
-                                CornerRadius="12"
-                                IsHitTestVisible="False">
-                                <Path
-                                    Margin="4,0,0,0"
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Center"
-                                    Data="M0,0 L16,9.5 L0,19 Z"
-                                    Fill="{StaticResource TextBrush}" />
-                            </Border>
-
-                            <!--  底部模擬進度條 + 影片時長標籤  -->
-                            <Grid
-                                Margin="16,0,16,12"
-                                VerticalAlignment="Bottom"
-                                IsHitTestVisible="False">
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                </Grid.RowDefinitions>
-
-                                <!--  進度條軌道  -->
-                                <Border
-                                    Grid.Row="0"
-                                    Height="4"
-                                    Margin="0,0,0,8"
-                                    Background="#40FFFFFF"
-                                    CornerRadius="2">
-                                    <Border
-                                        Width="180"
-                                        HorizontalAlignment="Left"
-                                        Background="{StaticResource PrimaryBrush}"
-                                        CornerRadius="2" />
-                                </Border>
-
-                                <!--  右側時長標籤  -->
-                                <Border
-                                    Grid.Row="1"
-                                    Padding="7,2"
-                                    HorizontalAlignment="Right"
-                                    Background="#D9121215"
-                                    BorderBrush="{StaticResource BorderBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="4">
-                                    <TextBlock
-                                        FontFamily="Consolas"
-                                        FontSize="11"
-                                        Foreground="{StaticResource TextBrush}"
-                                        Text="{Binding VideoDetailDTO.videoInfo.duration, Converter={StaticResource TimeDurationConverter}}" />
-                                </Border>
-                            </Grid>
-                        </Grid>
+                        <wv2:WebView2 helper:WebView2Helper.VideoId="{Binding VideoDetailDTO.videoInfo.videoId}" />
                     </Border>
 
                     <!--  2. 影片標題  -->
