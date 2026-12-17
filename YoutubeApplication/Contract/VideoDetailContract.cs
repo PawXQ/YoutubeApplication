@@ -26,6 +26,7 @@ namespace YoutubeApplication.Contract
             void GetVideoRatingInfo(string id);
             Task<ResponseResult<GetSubScriptionChannel>> GetSubscriptionChannelByIdAsync(string channelId);
             void GetSubscriptionChannelById(string channeId);
+            void AddVideoCommentThread(string channelId, string videoId, string comment);
         }
 
         internal interface IVideoDetailView
@@ -34,6 +35,7 @@ namespace YoutubeApplication.Contract
             void RenderOwnPlayList(List<PlayListDTO> playListDTOs);
             void RenderVideoRating(string videoRating);
             void RenderVideoCahnnelSubscription(bool isSubscription);
+            void RenderVideoCommentThread(CommentThreadItem newCommentThread);
         }
     }
 }

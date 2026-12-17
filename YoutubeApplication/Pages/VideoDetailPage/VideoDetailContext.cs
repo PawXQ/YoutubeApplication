@@ -27,6 +27,8 @@ namespace YoutubeApplication.Pages.VideoDetailPage
         public ICommand GetPlayListsCommand { get; set; }
         public ICommand SubscribeChannelCommand { get; set; }
         public ICommand VideoRatingCommand { get; set; }
+        public ICommand AddVideoCommentThreadCommand { get; set; }
+        public ICommand CleanVideoCommentThreadTextCommand { get; set; }
 
 
         public VideoDetailDTO VideoDetailDTO { get; private set; }
@@ -37,6 +39,7 @@ namespace YoutubeApplication.Pages.VideoDetailPage
 
         public string VideoRating { get; set; }
         public bool IsSubscription { get; set; }
+        public string CommentThreadText { get; set; }
 
         public VideoDetailContext()
         {
@@ -65,6 +68,17 @@ namespace YoutubeApplication.Pages.VideoDetailPage
                 VideoRating videoRating = (VideoRating)Enum.Parse(typeof(VideoRating), x);
                 _videoDetailPresenter.VideoRatingAsync(VideoDetailDTO.videoInfo.videoId, videoRating);
             }, (x) => true);
+
+            this.AddVideoCommentThreadCommand = new RelayCommand(() =>
+            {
+                _videoDetailPresenter.AddVideoCommentThread(this.VideoDetailDTO.channelId, this.VideoDetailDTO.videoInfo.videoId, this.CommentThreadText);
+                this.CommentThreadText = null;
+            }, () => true);
+
+            this.CleanVideoCommentThreadTextCommand = new RelayCommand(() =>
+            {
+                this.CommentThreadText = null;
+            }, () => true);
         }
 
         public void RenderVideoDetail(VideoDetailDTO videoDetailDTO)
@@ -97,6 +111,11 @@ namespace YoutubeApplication.Pages.VideoDetailPage
         public void RenderVideoCahnnelSubscription(bool isSubscription)
         {
             this.IsSubscription = isSubscription;
+        }
+
+        public void RenderVideoCommentThread(CommentThreadItem newCommentThread)
+        {
+            this.CommentThreadItems.Insert(0, newCommentThread);
         }
     }
 }

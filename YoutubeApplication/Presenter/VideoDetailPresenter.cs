@@ -10,7 +10,6 @@ using YoutubeApi.Enum;
 using YoutubeApi.Model;
 using YoutubeApplication.Models;
 using static YoutubeApplication.Contract.VideoDetailContract;
-using static YoutubeApplication.Contract.VideoSearchContract;
 
 namespace YoutubeApplication.Presenter
 {
@@ -154,6 +153,27 @@ namespace YoutubeApplication.Presenter
         public Task<ResponseResult<GetSubScriptionChannel>> GetSubscriptionChannelByIdAsync(string channelId)
         {
             return youtubeContext.Subscription.GetSubscriptionByChannelIdAsync(channelId);
+        }
+
+        public async void AddVideoCommentThread(string channelId, string videoId, string comment)
+        {
+            ResponseResult<AddVideoCommentThread> addVideoCommentThreadResult = await youtubeContext.CommentThread.AddVideoCommentThreadAsync(channelId, videoId, comment);
+
+            var snippet = addVideoCommentThreadResult.Data.snippet.topLevelComment.snippet;
+
+            CommentThreadItem commentThreadItem = new CommentThreadItem()
+            {
+                ToplevelcommentId = addVideoCommentThreadResult.Data.snippet.topLevelComment.id,
+                TextOrigin = snippet.textOriginal,
+                AuthorDisplayName = snippet.authorDisplayName,
+                AuthorProfileImageUrl = snippet.authorProfileImageUrl,
+                AuthorChannelUrl = snippet.authorChannelUrl,
+                AuthorChannelId = snippet.authorChannelId.value,
+                LikeCount = snippet.likeCount,
+                PublishedAt = snippet.publishedAt,
+            };
+
+            this._videoDetailView.RenderVideoCommentThread(commentThreadItem);
         }
     }
 }

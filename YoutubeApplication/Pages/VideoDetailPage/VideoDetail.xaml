@@ -723,7 +723,7 @@
 
                             <!--  輸入框 + 操作按鈕  -->
                             <StackPanel Grid.Column="1">
-                                <TextBox Style="{StaticResource CommentInputBox}" />
+                                <TextBox Style="{StaticResource CommentInputBox}" Text="{Binding CommentThreadText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
                                 <StackPanel
                                     Margin="0,8,0,0"
@@ -733,12 +733,14 @@
                                         Height="28"
                                         Margin="0,0,6,0"
                                         Padding="12,0"
+                                        Command="{Binding CleanVideoCommentThreadTextCommand}"
                                         Content="Cancel"
                                         FontSize="12"
                                         Style="{StaticResource MinimalButton}" />
                                     <Button
                                         Height="28"
                                         Padding="14,0"
+                                        Command="{Binding AddVideoCommentThreadCommand}"
                                         Content="Add"
                                         FontSize="12"
                                         Style="{StaticResource PrimaryButton}" />
