@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -19,9 +19,35 @@ namespace YoutubeApplication.ValueConverter
             // PT20M0S: 20:00
             // PT1H3S: 1:00:03
 
-            string valueStr = value.ToString();
+            string valueStr = value?.ToString()?.Trim();
 
-            TimeSpan ts = XmlConvert.ToTimeSpan(valueStr);
+            if (string.IsNullOrEmpty(valueStr) || valueStr == "0")
+            {
+                return "0:00";
+            }
+
+            TimeSpan ts;
+            if (valueStr.StartsWith("P", StringComparison.OrdinalIgnoreCase) ||
+                valueStr.StartsWith("-P", StringComparison.OrdinalIgnoreCase))
+            {
+                try
+                {
+                    ts = XmlConvert.ToTimeSpan(valueStr);
+                }
+                catch (Exception ex) when (ex is FormatException || ex is OverflowException)
+                {
+                    return "0:00";
+                }
+            }
+            else if (!TimeSpan.TryParse(valueStr, out ts))
+            {
+                return "0:00";
+            }
+
+            if (ts < TimeSpan.Zero)
+            {
+                ts = TimeSpan.Zero;
+            }
 
             if (ts.TotalHours >= 1)
             {

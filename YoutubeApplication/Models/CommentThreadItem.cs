@@ -9,7 +9,8 @@ namespace YoutubeApplication.Models
     internal class CommentThreadItem
     {
         public string TextOrigin { get; set; }
-        public string ToplevelcommentId { get; set; }
+        public string VideoId { get; set; }
+        public string CommentId { get; set; }
         public string AuthorDisplayName { get; set; }
         public string AuthorProfileImageUrl { get; set; }
         public string AuthorChannelUrl { get; set; }

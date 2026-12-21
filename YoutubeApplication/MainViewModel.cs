@@ -16,6 +16,7 @@ using YoutubeApplication.Models;
 using YoutubeApplication.Pages.VideoSearchPage;
 using YoutubeApplication.Presenter;
 using YoutubeApplication.Utility;
+using static YoutubeApplication.Contract.MainViewModelContract;
 using static YoutubeApplication.Contract.VideoSearchContract;
 
 namespace YoutubeApplication
@@ -24,6 +25,8 @@ namespace YoutubeApplication
     internal class MainViewModel
     {
         INavigationService _navigationService;
+        IMainViewModelPresenter _mainViewModelPresenter;
+
         public ICommand ClickCommand { get; set; }
         public ICommand GetConfirmFilterCommand { get; set; }
 
@@ -33,6 +36,10 @@ namespace YoutubeApplication
 
         public MainViewModel(INavigationService navigationService)
         {
+            this._mainViewModelPresenter = new MainViewModelPresenter();
+
+            this._mainViewModelPresenter.GetUserInfoAsync();
+
             this._navigationService = navigationService;
             this.ClickCommand = new RelayCommand(ClickTask, () => true);
 

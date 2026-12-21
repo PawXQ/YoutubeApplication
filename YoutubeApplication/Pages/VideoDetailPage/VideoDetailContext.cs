@@ -29,6 +29,7 @@ namespace YoutubeApplication.Pages.VideoDetailPage
         public ICommand VideoRatingCommand { get; set; }
         public ICommand AddVideoCommentThreadCommand { get; set; }
         public ICommand CleanVideoCommentThreadTextCommand { get; set; }
+        public ICommand DeleteCommentCommand { get; set; }
 
 
         public VideoDetailDTO VideoDetailDTO { get; private set; }
@@ -79,6 +80,11 @@ namespace YoutubeApplication.Pages.VideoDetailPage
             {
                 this.CommentThreadText = null;
             }, () => true);
+
+            this.DeleteCommentCommand = new RelayCommand<string>((x) =>
+            {
+                _videoDetailPresenter.DeleteComment(x);
+            }, (x) => true);
         }
 
         public void RenderVideoDetail(VideoDetailDTO videoDetailDTO)
@@ -113,9 +119,16 @@ namespace YoutubeApplication.Pages.VideoDetailPage
             this.IsSubscription = isSubscription;
         }
 
-        public void RenderVideoCommentThread(CommentThreadItem newCommentThread)
+        public void RenderAddVideoCommentThread(CommentThreadItem newCommentThread)
         {
             this.CommentThreadItems.Insert(0, newCommentThread);
+        }
+
+        public void RenderRemoveVideoCommentThread(string commentId)
+        {
+            CommentThreadItem removeCommentThread = this.CommentThreadItems.FirstOrDefault(x => x.CommentId == commentId);
+
+            this.CommentThreadItems.Remove(removeCommentThread);
         }
     }
 }

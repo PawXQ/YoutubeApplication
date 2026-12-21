@@ -96,6 +96,7 @@
     <Compile Include="Components\PlayListForAddVideoItem\PlayListForAddVideoItem.xaml.cs">
       <DependentUpon>PlayListForAddVideoItem.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Contract\MainViewModelContract.cs" />
     <Compile Include="Contract\PlayListItemContract.cs" />
     <Compile Include="Contract\VideoDetailContract.cs" />
     <Compile Include="Contract\VideoSearchContract.cs" />
@@ -106,6 +107,7 @@
     <Compile Include="Models\PlayListVideoItemDTO.cs" />
     <Compile Include="Models\SearchFilter.cs" />
     <Compile Include="Models\SearchVideoDTO.cs" />
+    <Compile Include="Models\UserInfo.cs" />
     <Compile Include="Models\VideoDetailDTO.cs" />
     <Compile Include="Models\VideoBasicInfo.cs" />
     <Compile Include="Models\VideoSearchQueryDTO.cs" />
@@ -117,6 +119,7 @@
       <DependentUpon>VideoSearch.xaml</DependentUpon>
     </Compile>
     <Compile Include="Pages\VideoSearchPage\VideoSearchContext.cs" />
+    <Compile Include="Presenter\MainViewModelPresenter.cs" />
     <Compile Include="Presenter\PlayListItemPresenter.cs" />
     <Compile Include="Presenter\VideoDetailPresenter.cs" />
     <Compile Include="Presenter\VideoSearchPresenter.cs" />

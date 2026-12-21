@@ -46,7 +46,8 @@ namespace YoutubeApplication.Presenter
                 var snippet = x.snippet.topLevelComment.snippet;
                 return new CommentThreadItem()
                 {
-                    ToplevelcommentId = x.snippet.topLevelComment.id,
+                    VideoId = snippet.videoId,
+                    CommentId = x.id,
                     TextOrigin = snippet.textOriginal,
                     AuthorDisplayName = snippet.authorDisplayName,
                     AuthorProfileImageUrl = snippet.authorProfileImageUrl,
@@ -163,7 +164,8 @@ namespace YoutubeApplication.Presenter
 
             CommentThreadItem commentThreadItem = new CommentThreadItem()
             {
-                ToplevelcommentId = addVideoCommentThreadResult.Data.snippet.topLevelComment.id,
+                VideoId = snippet.videoId,
+                CommentId = addVideoCommentThreadResult.Data.id,
                 TextOrigin = snippet.textOriginal,
                 AuthorDisplayName = snippet.authorDisplayName,
                 AuthorProfileImageUrl = snippet.authorProfileImageUrl,
@@ -173,7 +175,14 @@ namespace YoutubeApplication.Presenter
                 PublishedAt = snippet.publishedAt,
             };
 
-            this._videoDetailView.RenderVideoCommentThread(commentThreadItem);
+            this._videoDetailView.RenderAddVideoCommentThread(commentThreadItem);
+        }
+
+        public async void DeleteComment(string commentId)
+        {
+            await youtubeContext.Comment.DeleteCommentAsync(commentId);
+
+            this._videoDetailView.RenderRemoveVideoCommentThread(commentId);
         }
     }
 }
