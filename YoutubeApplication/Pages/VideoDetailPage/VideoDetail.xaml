@@ -6,6 +6,7 @@
     xmlns:converter="clr-namespace:YoutubeApplication.ValueConverter"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:helper="clr-namespace:YoutubeApplication.Utility"
+    xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
     xmlns:local="clr-namespace:YoutubeApplication.Pages.VideoDetailPage"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:playListForAddVideoItem="clr-namespace:YoutubeApplication.Components.PlayListForAddVideoItem"
@@ -22,6 +23,7 @@
         <converter:SubscriptionTextConverter x:Key="SubscriptionTextConverter" />
         <converter:SubscribeCountTextConverter x:Key="SubscribeCountTextConverter" />
         <converter:ViewCountTextConverter x:Key="ViewCountTextConverter" />
+        <converter:EditCommentVisibleConverter x:Key="EditCommentVisibleConverter" />
 
         <!--  訂閱按鈕樣式：未訂閱為鈦銀高對比（Primary），已訂閱切換為沉穩槍灰金屬  -->
         <Style
@@ -293,6 +295,51 @@
                     <Setter Property="Visibility" Value="Visible" />
                 </DataTrigger>
             </Style.Triggers>
+        </Style>
+
+        <!--  留言操作選單內的一般動作按鈕（Edit，符合黑灰金屬風格）  -->
+        <Style x:Key="CommentMenuButton" TargetType="Button">
+            <Setter Property="MinWidth" Value="96" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="Padding" Value="10,0" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border
+                            x:Name="Bd"
+                            Padding="{TemplateBinding Padding}"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="6"
+                            SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource ControlHoverBrush}" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+                                <Setter Property="Foreground" Value="{StaticResource PrimaryLightBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource ControlPressedBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.4" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
 
         <!--  留言操作選單內的危險動作按鈕（Delete，符合暗金屬紅風格）  -->
@@ -918,7 +965,34 @@
                                             Foreground="{StaticResource TextBrush}"
                                             LineHeight="20"
                                             Text="{Binding TextOrigin}"
-                                            TextWrapping="Wrap" />
+                                            TextWrapping="Wrap"
+                                            Visibility="{Binding IsEditing, Converter={StaticResource EditCommentVisibleConverter}, ConverterParameter=display}" />
+                                        <StackPanel Margin="0,6,0,0" Visibility="{Binding IsEditing, Converter={StaticResource EditCommentVisibleConverter}, ConverterParameter=modify}">
+                                            <TextBox Style="{StaticResource CommentInputBox}" Text="{Binding DataContext.CommentInModify, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, RelativeSource={RelativeSource AncestorType=Page}}" />
+                                            <StackPanel
+                                                Margin="0,8,0,0"
+                                                HorizontalAlignment="Right"
+                                                Orientation="Horizontal">
+                                                <Button
+                                                    Height="28"
+                                                    Margin="0,0,6,0"
+                                                    Padding="12,0"
+                                                    Command="{Binding DataContext.CancelModifyCommentCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                                    CommandParameter="{Binding}"
+                                                    Content="Cancel"
+                                                    FontSize="12"
+                                                    Style="{StaticResource MinimalButton}" />
+                                                <Button
+                                                    Height="28"
+                                                    Padding="14,0"
+                                                    Command="{Binding DataContext.SaveModifyCommentCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                                    CommandParameter="{Binding}"
+                                                    Content="Save"
+                                                    FontSize="12"
+                                                    Style="{StaticResource PrimaryButton}" />
+                                            </StackPanel>
+                                        </StackPanel>
+
 
                                         <!--  互動列：讚（含 LikeCount） / 倒讚 / Reply  -->
                                         <StackPanel Margin="-6,6,0,0" Orientation="Horizontal">
@@ -966,6 +1040,7 @@
                                                 Style="{StaticResource CommentMoreToggleButton}"
                                                 ToolTip="更多選項" />
                                             <Popup
+                                                x:Name="CommentMenuPopup"
                                                 AllowsTransparency="True"
                                                 HorizontalOffset="4"
                                                 IsOpen="{Binding IsChecked, ElementName=ModifyCommentThreadButton, Mode=TwoWay}"
@@ -981,9 +1056,45 @@
                                                     Style="{StaticResource Panel}">
                                                     <StackPanel>
                                                         <Button
+                                                            Command="{Binding DataContext.ModifyCommentCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                                                            CommandParameter="{Binding}"
+                                                            Style="{StaticResource CommentMenuButton}">
+                                                            <i:Interaction.Triggers>
+                                                                <i:EventTrigger EventName="Click">
+                                                                    <i:ChangePropertyAction PropertyName="IsOpen" TargetObject="{Binding ElementName=CommentMenuPopup}">
+                                                                        <i:ChangePropertyAction.Value>
+                                                                            <sys:Boolean>False</sys:Boolean>
+                                                                        </i:ChangePropertyAction.Value>
+                                                                    </i:ChangePropertyAction>
+                                                                </i:EventTrigger>
+                                                            </i:Interaction.Triggers>
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <TextBlock
+                                                                    Margin="0,0,8,0"
+                                                                    VerticalAlignment="Center"
+                                                                    FontFamily="Segoe MDL2 Assets"
+                                                                    FontSize="12"
+                                                                    Text="&#xE70F;" />
+                                                                <TextBlock VerticalAlignment="Center" Text="Edit" />
+                                                            </StackPanel>
+                                                        </Button>
+                                                        <Rectangle
+                                                            Height="1"
+                                                            Margin="4,3"
+                                                            Fill="{StaticResource DividerBrush}" />
+                                                        <Button
                                                             Command="{Binding DataContext.DeleteCommentCommand, RelativeSource={RelativeSource AncestorType=Page}}"
                                                             CommandParameter="{Binding CommentId}"
                                                             Style="{StaticResource CommentDangerMenuButton}">
+                                                            <i:Interaction.Triggers>
+                                                                <i:EventTrigger EventName="Click">
+                                                                    <i:ChangePropertyAction PropertyName="IsOpen" TargetObject="{Binding ElementName=CommentMenuPopup}">
+                                                                        <i:ChangePropertyAction.Value>
+                                                                            <sys:Boolean>False</sys:Boolean>
+                                                                        </i:ChangePropertyAction.Value>
+                                                                    </i:ChangePropertyAction>
+                                                                </i:EventTrigger>
+                                                            </i:Interaction.Triggers>
                                                             <StackPanel Orientation="Horizontal">
                                                                 <TextBlock
                                                                     Margin="0,0,8,0"

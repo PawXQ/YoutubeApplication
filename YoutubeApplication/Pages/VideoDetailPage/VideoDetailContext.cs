@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel.Design;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -21,7 +22,6 @@ namespace YoutubeApplication.Pages.VideoDetailPage
         IVideoDetailPresenter _videoDetailPresenter;
         IPlayListItemPresenter _playListItemPresenter;
 
-
         public ICommand AddVideoItemPlayListCommand { get; set; }
         public ICommand RemoveVideoItemPlayListCommand { get; set; }
         public ICommand GetPlayListsCommand { get; set; }
@@ -30,7 +30,9 @@ namespace YoutubeApplication.Pages.VideoDetailPage
         public ICommand AddVideoCommentThreadCommand { get; set; }
         public ICommand CleanVideoCommentThreadTextCommand { get; set; }
         public ICommand DeleteCommentCommand { get; set; }
-
+        public ICommand ModifyCommentCommand { get; set; }
+        public ICommand CancelModifyCommentCommand { get; set; }
+        public ICommand SaveModifyCommentCommand { get; set; }
 
         public VideoDetailDTO VideoDetailDTO { get; private set; }
 
@@ -41,6 +43,8 @@ namespace YoutubeApplication.Pages.VideoDetailPage
         public string VideoRating { get; set; }
         public bool IsSubscription { get; set; }
         public string CommentThreadText { get; set; }
+        //public bool CommentIsVisible { get; set; } = true;
+        public string CommentInModify { get; set; }
 
         public VideoDetailContext()
         {
@@ -84,6 +88,30 @@ namespace YoutubeApplication.Pages.VideoDetailPage
             this.DeleteCommentCommand = new RelayCommand<string>((x) =>
             {
                 _videoDetailPresenter.DeleteComment(x);
+            }, (x) => true);
+
+            this.ModifyCommentCommand = new RelayCommand<CommentThreadItem>((x) =>
+            {
+                //this.CommentIsVisible = !this.CommentIsVisible;
+                foreach (var item in this.CommentThreadItems)
+                {
+                    item.IsEditing = false;
+                }
+                this.CommentInModify = x.TextOrigin;
+                x.IsEditing = true;
+            }, (x) => true);
+
+            this.CancelModifyCommentCommand = new RelayCommand<CommentThreadItem>((x) =>
+            {
+                //this.CommentIsVisible = !this.CommentIsVisible;
+                x.IsEditing = false;
+                this.CommentInModify = null;
+            }, (x) => true);
+
+            this.SaveModifyCommentCommand = new RelayCommand<CommentThreadItem>((x) =>
+            {
+                _videoDetailPresenter.ModifyCommentAsync(x.ChannelId, x.CommentId, this.CommentInModify);
+                x.IsEditing = false;
             }, (x) => true);
         }
 
@@ -129,6 +157,23 @@ namespace YoutubeApplication.Pages.VideoDetailPage
             CommentThreadItem removeCommentThread = this.CommentThreadItems.FirstOrDefault(x => x.CommentId == commentId);
 
             this.CommentThreadItems.Remove(removeCommentThread);
+        }
+
+        public void RenderModifyVideoComment(CommentThreadItem newCommentThread)
+        {
+            CommentThreadItem modifyCommentThread = this.CommentThreadItems.FirstOrDefault(x => x.CommentId == newCommentThread.CommentId);
+
+            modifyCommentThread.ChannelId = newCommentThread.ChannelId;
+            modifyCommentThread.CommentId = newCommentThread.CommentId;
+            modifyCommentThread.TextOrigin = newCommentThread.TextOrigin;
+            modifyCommentThread.AuthorDisplayName = newCommentThread.AuthorDisplayName;
+            modifyCommentThread.AuthorProfileImageUrl = newCommentThread.AuthorProfileImageUrl;
+            modifyCommentThread.AuthorChannelUrl = newCommentThread.AuthorChannelUrl;
+            modifyCommentThread.AuthorChannelId = newCommentThread.AuthorChannelId;
+            modifyCommentThread.LikeCount = newCommentThread.LikeCount;
+            modifyCommentThread.PublishedAt = newCommentThread.PublishedAt;
+
+            //this.CommentIsVisible = !this.CommentIsVisible;
         }
     }
 }

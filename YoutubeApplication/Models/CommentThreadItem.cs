@@ -1,3 +1,4 @@
+using PropertyChanged;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -6,8 +7,10 @@ using System.Threading.Tasks;
 
 namespace YoutubeApplication.Models
 {
+    [AddINotifyPropertyChangedInterface]
     internal class CommentThreadItem
     {
+        public string ChannelId { get; set; }
         public string TextOrigin { get; set; }
         public string VideoId { get; set; }
         public string CommentId { get; set; }
@@ -17,5 +20,6 @@ namespace YoutubeApplication.Models
         public string AuthorChannelId { get; set; }
         public int LikeCount { get; set; }
         public DateTime PublishedAt { get; set; }
+        public bool IsEditing { get; set; } = false;
     }
 }

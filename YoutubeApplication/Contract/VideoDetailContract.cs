@@ -28,6 +28,7 @@ namespace YoutubeApplication.Contract
             void GetSubscriptionChannelById(string channeId);
             void AddVideoCommentThread(string channelId, string videoId, string comment);
             void DeleteComment(string commentId);
+            void ModifyCommentAsync(string channelId, string commentId, string comment);
         }
 
         internal interface IVideoDetailView
@@ -38,6 +39,7 @@ namespace YoutubeApplication.Contract
             void RenderVideoCahnnelSubscription(bool isSubscription);
             void RenderAddVideoCommentThread(CommentThreadItem newCommentThread);
             void RenderRemoveVideoCommentThread(string commentId);
+            void RenderModifyVideoComment(CommentThreadItem newCommentThread);
         }
     }
 }

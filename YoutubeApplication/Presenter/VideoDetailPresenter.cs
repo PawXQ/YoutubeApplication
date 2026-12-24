@@ -31,7 +31,6 @@ namespace YoutubeApplication.Presenter
         {
             VideoDetailDTO videoDetailDTO = new VideoDetailDTO(videoBasicInfo);
 
-
             ResponseResult<GetVideoCommentThread> videoCommentThread = await GetVideoCommentThread(videoBasicInfo.videoId);
             ResponseResult<GetVideoInfo> videolInfo = await GetVideoInfo(videoBasicInfo.videoId);
 
@@ -46,6 +45,7 @@ namespace YoutubeApplication.Presenter
                 var snippet = x.snippet.topLevelComment.snippet;
                 return new CommentThreadItem()
                 {
+                    ChannelId = snippet.channelId,
                     VideoId = snippet.videoId,
                     CommentId = x.id,
                     TextOrigin = snippet.textOriginal,
@@ -164,6 +164,7 @@ namespace YoutubeApplication.Presenter
 
             CommentThreadItem commentThreadItem = new CommentThreadItem()
             {
+                ChannelId = channelId,
                 VideoId = snippet.videoId,
                 CommentId = addVideoCommentThreadResult.Data.id,
                 TextOrigin = snippet.textOriginal,
@@ -183,6 +184,28 @@ namespace YoutubeApplication.Presenter
             await youtubeContext.Comment.DeleteCommentAsync(commentId);
 
             this._videoDetailView.RenderRemoveVideoCommentThread(commentId);
+        }
+
+        public async void ModifyCommentAsync(string channelId, string commentId, string comment)
+        {
+            ResponseResult<ModifyComment> modifyCommentResult = await youtubeContext.Comment.ModifyCommentAsync(channelId, commentId, comment);
+
+            var snippet = modifyCommentResult.Data.snippet;
+
+            CommentThreadItem commentThreadItem = new CommentThreadItem()
+            {
+                ChannelId = snippet.channelId,
+                CommentId = modifyCommentResult.Data.id,
+                TextOrigin = snippet.textOriginal,
+                AuthorDisplayName = snippet.authorDisplayName,
+                AuthorProfileImageUrl = snippet.authorProfileImageUrl,
+                AuthorChannelUrl = snippet.authorChannelUrl,
+                AuthorChannelId = snippet.authorChannelId.value,
+                LikeCount = snippet.likeCount,
+                PublishedAt = snippet.publishedAt,
+            };
+
+            this._videoDetailView.RenderModifyVideoComment(commentThreadItem);
         }
     }
 }
